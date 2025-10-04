@@ -1,0 +1,123 @@
+<ion-content [fullscreen]="true" class="login-content">
+  <div class="login-container">
+    
+    <!-- Sports Elements -->
+    <!-- <div class="sports-elements">
+      <div class="sport-icon sport-1">🏆</div>
+      <div class="sport-icon sport-2">⚽</div>
+      <div class="sport-icon sport-3">🏀</div>
+      <div class="sport-icon sport-4">🎾</div>
+      <div class="sport-icon sport-5">🏈</div>
+    </div> -->
+
+    <!-- Header Section -->
+    <div class="header-section">
+      <div class="logo-container">
+        <div class="logo-bg">
+          <div class="logo-sports">
+            <img src="assets/icon.png" alt="BatPro Logo" class="logo-icon">
+          </div>
+        </div>
+      </div>
+      
+      <div class="welcome-text">
+        <h1 class="welcome-title">Welcome</h1>
+        <h2 class="app-name">BatPro App</h2>
+        <p class="welcome-subtitle">Sign in to access your premium betting experience</p>
+      </div>
+    </div>
+
+    <!-- Login Form Card -->
+    <div class="form-card">
+      <div class="card-content">
+        <h1 class="form-title">Login to your account</h1>
+        
+        <!-- Social Login Options -->
+        <!-- <div class="separator">
+          <span>or use your email account</span>
+        </div> -->
+
+        <!-- Login Form -->
+        <form (ngSubmit)="onLogin()" #loginForm="ngForm">
+          
+          <!-- Email Input -->
+          <div class="input-group">
+            <label class="input-label">Email</label>
+            <ion-input
+              type="text"
+              placeholder="name@"
+              [(ngModel)]="loginData.email"
+              name="email"
+              class="form-input"
+              required>
+            </ion-input>
+          </div>
+
+          <!-- Password Input -->
+          <div class="input-group">
+            <label class="input-label">Password</label>
+            <div class="password-input-container">
+              <ion-input
+                [type]="showPassword ? 'text' : 'password'"
+                placeholder="Password"
+                [(ngModel)]="loginData.password"
+                name="password"
+                class="form-input password-input"
+                required>
+              </ion-input>
+              <ion-button 
+                fill="clear" 
+                class="password-toggle-btn"
+                (click)="togglePasswordVisibility()">
+                <ion-icon 
+                  [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" 
+                  class="password-toggle-icon">
+                </ion-icon>
+              </ion-button>
+            </div>
+          </div>
+
+          <!-- Error Message -->
+          <div class="error-message" *ngIf="errorMessage">
+            <ion-text color="danger">
+              <p>{{ errorMessage }}</p>
+            </ion-text>
+          </div>
+
+          <!-- Remember Me and Forgot Password -->
+          <div class="options-row">
+            <div class="remember-me">
+              <ion-checkbox [(ngModel)]="rememberMe" name="rememberMe"></ion-checkbox>
+              <span>Remember me</span>
+            </div>
+            <!-- <ion-button fill="clear" size="small" class="forgot-link" (click)="forgotPassword()">
+              Forgot Password?
+            </ion-button> -->
+          </div>
+
+          <!-- Login Button -->
+          <ion-button 
+            expand="block" 
+            class="login-btn"
+            type="submit"
+            [disabled]="isLoading">
+            <ion-spinner *ngIf="isLoading" name="crescent"></ion-spinner>
+            <span *ngIf="!isLoading">LOGIN</span>
+          </ion-button>
+
+        </form>
+
+     
+        <!-- <div class="signup-link">
+          <span>Don't have an account? </span>
+          <ion-button fill="clear" size="small" class="signup-link-btn" (click)="goToSignup()">
+            Register here
+          </ion-button>
+        </div> -->
+      </div>
+    </div>
+
+    <!-- Background Pattern -->
+    <div class="background-pattern"></div>
+  </div>
+</ion-content>

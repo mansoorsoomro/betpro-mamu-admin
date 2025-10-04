@@ -1,0 +1,84 @@
+<ion-content [fullscreen]="true" class="transfer-content">
+  <div class="transfer-container">
+    <!-- Header -->
+    <div class="header">
+      <ion-icon name="arrow-back-outline" class="back-icon"></ion-icon>
+      <h1 class="page-title">Transfer History</h1>
+    </div>
+
+    <!-- Amount Section -->
+    <div class="form-section">
+      <h2 class="section-title">Enter Amount</h2>
+      <div class="input-field">
+        <ion-input type="number" placeholder="Enter Amount" [(ngModel)]="creditAmount"></ion-input>
+        <div class="error-message" *ngIf="getAmountError()">
+          {{ getAmountError() }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Account Details Section -->
+    <div class="form-section">
+      <h2 class="section-title">Account Details</h2>
+      
+      <!-- Payment Method Selection -->
+      <div class="payment-methods">
+        <h3 class="subsection-title">Choose Payment Method</h3>
+        <div class="payment-options">
+          <div class="payment-option" *ngFor="let bank of banks; trackBy: trackByBankId" 
+               [class.selected]="selectedBank?.id === bank.id"
+               (click)="selectBank(bank)">
+            <div class="radio-button">
+              <div class="radio-circle" [class.selected]="selectedBank?.id === bank.id"></div>
+            </div>
+            <div class="payment-icon">
+              <ion-icon [name]="bank.icon"></ion-icon>
+            </div>
+            <div class="payment-name">{{bank.name}}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account Number -->
+      <div class="input-field" *ngIf="selectedBank">
+        <ion-input type="text" placeholder="Enter Account Number" [(ngModel)]="accountNumber"></ion-input>
+      </div>
+
+      <!-- Account Title -->
+      <div class="input-field" *ngIf="selectedBank">
+        <ion-input type="text" placeholder="Enter Account Title" [(ngModel)]="senderName"></ion-input>
+      </div>
+
+      <!-- Bank Name field for Pakistan Bank -->
+      <div class="input-field" *ngIf="selectedBank && isPakistanBank()">
+        <ion-input type="text" placeholder="Enter Bank Name" [(ngModel)]="bankName"></ion-input>
+      </div>
+    </div>
+
+    <!-- Submit Button -->
+    <div class="submit-section" *ngIf="selectedBank && (userStatus === 'active' || userStatus === 'pending')">
+      <ion-button expand="block" class="submit-btn" (click)="submitCredit()" [disabled]="!isFormValid() || isSubmitting">
+        <ion-spinner name="crescent" *ngIf="isSubmitting"></ion-spinner>
+        {{ isSubmitting ? 'Submitting...' : 'Submit' }}
+      </ion-button>
+      
+      <!-- Status Message -->
+      <div class="status-message">
+        You will receive the payment within null.
+      </div>
+    </div>
+
+    <!-- Warning Messages -->
+    <div class="warning-section" *ngIf="selectedBank">
+      <div class="pending-transaction-warning" *ngIf="hasPendingTransaction()">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <p>You have a pending transaction. Please wait for it to be processed before submitting a new one.</p>
+      </div>
+      
+      <div class="not-verified-message" *ngIf="userStatus === 'inactive'">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <p>Your account is inactive. Please contact support to reactivate your account.</p>
+      </div>
+    </div>
+  </div>
+</ion-content>

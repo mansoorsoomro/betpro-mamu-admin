@@ -1,0 +1,610 @@
+.user-details-content {
+  --background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.background-pattern {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+  z-index: 1;
+}
+
+.sports-elements {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 1;
+
+  .sport-icon {
+    position: absolute;
+    font-size: 1.5rem;
+    opacity: 0.08;
+    animation: float 6s ease-in-out infinite;
+
+    &.sport-1 {
+      top: 15%;
+      left: 10%;
+      animation-delay: 0s;
+    }
+    &.sport-2 {
+      top: 25%;
+      right: 15%;
+      animation-delay: 1s;
+    }
+    &.sport-3 {
+      top: 65%;
+      left: 5%;
+      animation-delay: 2s;
+    }
+    &.sport-4 {
+      top: 75%;
+      right: 10%;
+      animation-delay: 3s;
+    }
+    &.sport-5 {
+      top: 45%;
+      left: 20%;
+      animation-delay: 4s;
+    }
+    &.sport-6 {
+      top: 35%;
+      right: 25%;
+      animation-delay: 5s;
+    }
+  }
+}
+
+.header-section {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 50px 20px 24px;
+  border-radius: 0 0 40px 40px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  position: relative;
+  overflow: hidden;
+  z-index: 2;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+    opacity: 0.5;
+  }
+
+  .header-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem;
+
+    .back-btn, .edit-btn {
+      --color: white;
+      --background: rgba(255, 255, 255, 0.2);
+      --border-radius: 50%;
+      --padding-start: 0;
+      --padding-end: 0;
+      width: 48px;
+      height: 48px;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      &:hover {
+        transform: scale(1.05);
+        --background: rgba(255, 255, 255, 0.25);
+      }
+
+      ion-icon {
+        font-size: 24px;
+      }
+    }
+
+    .page-title {
+      color: white;
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 700;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      letter-spacing: -0.5px;
+      background: linear-gradient(45deg, #ffffff, #f0f0f0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+  }
+}
+
+.main-content {
+  padding: 24px;
+  padding-bottom: 100px;
+  z-index: 2;
+  position: relative;
+
+  .profile-section {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 18px;
+    padding: 2rem 1rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+
+    .user-avatar {
+      width: 80px;
+      height: 80px;
+      background: rgba(240, 240, 240, 0.8);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      backdrop-filter: blur(10px);
+
+      ion-icon {
+        font-size: 2.5rem;
+        color: #666;
+      }
+    }
+
+    .editable-fields {
+      text-align: left;
+      padding: 0 1.5rem;
+
+      ion-item {
+        --background: transparent;
+        --border-color: rgba(226, 232, 240, 0.8);
+        --padding-start: 0;
+        --inner-padding-end: 0;
+        margin-bottom: 1.5rem;
+
+        ion-label {
+          color: #64748b;
+          font-size: 0.9rem;
+          margin-bottom: 0.5rem;
+          font-weight: 500;
+        }
+
+        ion-toggle {
+          --background: rgba(226, 232, 240, 0.8);
+          --background-checked: #16a34a;
+          --handle-background: #ffffff;
+          --handle-background-checked: #ffffff;
+          --handle-width: 24px;
+          --handle-height: 24px;
+          --handle-spacing: 2px;
+          --handle-box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+          margin-top: 8px;
+          padding: 4px 0;
+        }
+
+        ion-input, ion-textarea, ion-select {
+          --padding-start: 12px;
+          --padding-end: 12px;
+          --padding-top: 8px;
+          --padding-bottom: 8px;
+          --color: #1e293b;
+          font-size: 1rem;
+          border: 1px solid rgba(226, 232, 240, 0.8);
+          border-radius: 8px;
+          margin-top: 4px;
+          background: rgba(248, 250, 252, 0.8);
+          backdrop-filter: blur(10px);
+
+          &.password-input {
+            --padding-end: 40px;
+          }
+        }
+
+        ion-button[fill="clear"] {
+          --color: #64748b;
+          margin: 0;
+          height: auto;
+          position: absolute;
+          right: 0;
+          top: 0;
+          bottom: 0;
+          display: flex;
+          align-items: center;
+          padding-right: 10px;
+          z-index: 2;
+
+          &:hover {
+            --color: #1e293b;
+          }
+
+          ion-icon {
+            font-size: 1.1rem;
+          }
+        }
+
+        ion-note {
+          color: #64748b;
+          font-size: 0.8rem;
+          margin-top: 4px;
+        }
+      }
+
+      .edit-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid rgba(226, 232, 240, 0.8);
+
+        ion-button {
+          --border-radius: 8px;
+          font-weight: 500;
+          min-width: 120px;
+
+          &[color="success"] {
+            --color: white;
+            --background: linear-gradient(135deg, #ec1f20, #ff4757);
+            --color: white;
+          }
+
+          &[fill="outline"] {
+            --color: #64748b;
+            --border-color: #64748b;
+          }
+        }
+      }
+    }
+
+    .user-name {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #333;
+      margin: 0 0 0.5rem;
+    }
+
+    .user-email, .user-phone, .user-address {
+      color: #666;
+      margin: 0 0 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .user-status {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      text-transform: capitalize;
+      margin-top: 8px;
+
+      &.active {
+        background-color: rgba(34, 197, 94, 0.1);
+        color: #16a34a;
+      }
+
+      &.inactive {
+        background-color: rgba(239, 68, 68, 0.1);
+        color: #dc2626;
+      }
+
+      &.pending {
+        background-color: rgba(245, 158, 11, 0.1);
+        color: #ea580c;
+      }
+    }
+  }
+
+  .stats-section {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 18px;
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+
+      .stat-icon {
+        width: 40px;
+        height: 40px;
+        background: rgba(240, 240, 240, 0.8);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(10px);
+
+        ion-icon {
+          font-size: 1.2rem;
+          color: #16a34a;
+        }
+      }
+
+      .stat-info {
+        .stat-label {
+          display: block;
+          font-size: 0.8rem;
+          color: #666;
+          margin-bottom: 0.25rem;
+        }
+
+        .stat-value {
+          font-weight: 600;
+          color: #333;
+        }
+      }
+    }
+  }
+
+  .transactions-section {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    padding: 1.5rem 1rem 1rem 1rem;
+    margin: 1.5rem 0;
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+
+      .history-icon {
+        font-size: 1.6rem;
+        color: #667eea;
+        margin-right: 0.5rem;
+      }
+
+      .transaction-history-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #222;
+        margin: 0;
+      }
+    }
+
+    .transaction-totals {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+
+      .total-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        background: rgba(247, 248, 250, 0.8);
+        backdrop-filter: blur(10px);
+
+        &.deposit {
+          border-left: 4px solid #16a34a;
+        }
+
+        &.withdrawal {
+          border-left: 4px solid #dc2626;
+        }
+
+        .icon-label {
+          display: flex;
+          align-items: center;
+
+          .deposit-icon {
+            color: #16a34a;
+            font-size: 1.4rem;
+            margin-right: 0.5rem;
+          }
+
+          .withdrawal-icon {
+            color: #dc2626;
+            font-size: 1.4rem;
+            margin-right: 0.5rem;
+          }
+
+          .label {
+            font-size: 1rem;
+            color: #333;
+            font-weight: 500;
+          }
+        }
+
+        .value {
+          font-size: 1.1rem;
+          font-weight: 700;
+
+          &.deposit-value {
+            color: #16a34a;
+          }
+
+          &.withdrawal-value {
+            color: #dc2626;
+          }
+        }
+      }
+    }
+  }
+
+  .action-buttons {
+    display: grid;
+    gap: 1rem;
+
+    .action-btn {
+      --background: linear-gradient(135deg, #ec1f20, #ff4757);
+      --background-hover: linear-gradient(135deg, #ff4757, #ec1f20);
+      --color: white;
+      --border-radius: 12px;
+      --box-shadow: 0 4px 12px rgba(236, 31, 32, 0.3);
+      font-weight: 500;
+      transition: all 0.3s ease;
+
+      &[color="danger"] {
+        --background: linear-gradient(135deg, #ef4444, #dc2626);
+        --background-hover: linear-gradient(135deg, #dc2626, #ef4444);
+        --box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        --color: white;
+      }
+
+      &:hover {
+        transform: translateY(-2px);
+        --box-shadow: 0 6px 16px rgba(236, 31, 32, 0.4);
+      }
+
+      ion-icon {
+        font-size: 1.2rem;
+        margin-right: 8px;
+      }
+    }
+  }
+
+  .betpro-info {
+    margin-top: 20px;
+    padding: 16px;
+    background: rgba(245, 245, 245, 0.8);
+    border-radius: 12px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+
+    h3 {
+      margin: 0 0 16px 0;
+      color: #333;
+      font-size: 18px;
+      text-align: center;
+    }
+
+    .betpro-fields-container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .betpro-field {
+      display: inline-flex;
+      align-items: center;
+      padding: 0;
+
+      .label {
+        font-weight: 500;
+        color: #666;
+        margin-right: 8px;
+      }
+
+      .value {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #333;
+
+        ion-icon {
+          cursor: pointer;
+          font-size: 20px;
+          color: #666;
+        }
+
+        &.active {
+          color: #16a34a;
+        }
+
+        &.inactive {
+          color: #dc2626;
+        }
+      }
+    }
+  }
+}
+
+// Custom Toast Styles
+::ng-deep {
+  .custom-toast {
+    --background: white;
+    --border-radius: 12px;
+    --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    --min-height: 48px;
+    --min-width: 300px;
+    --max-width: 90%;
+    --padding-start: 16px;
+    --padding-end: 16px;
+    --padding-top: 12px;
+    --padding-bottom: 12px;
+
+    &.success {
+      --background: #dcfce7;
+      --color: #16a34a;
+    }
+
+    &.error {
+      --background: #fee2e2;
+      --color: #dc2626;
+    }
+
+    .toast-wrapper {
+      padding: 0;
+    }
+
+    .toast-message {
+      font-weight: 500;
+    }
+
+    .toast-button {
+      color: var(--color);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 0.5px;
+    }
+  }
+}
+
+// Animations
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+// Responsive Design
+@media (max-width: 576px) {
+  .user-details-content {
+    .header-section {
+      padding: 50px 20px 24px;
+    }
+
+    .main-content {
+      padding: 20px;
+      padding-bottom: 100px;
+
+      .stats-section {
+        gap: 0.75rem;
+      }
+    }
+  }
+} 

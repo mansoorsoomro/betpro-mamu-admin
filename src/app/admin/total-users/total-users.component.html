@@ -1,0 +1,98 @@
+<ion-content [fullscreen]="true" class="total-users-content">
+  <!-- Background Pattern -->
+  <div class="background-pattern"></div>
+  
+  <!-- Sports Elements -->
+  <div class="sports-elements">
+    <div class="sport-icon sport-1">🏆</div>
+    <div class="sport-icon sport-2">⚽</div>
+    <div class="sport-icon sport-3">🏀</div>
+    <div class="sport-icon sport-4">🎾</div>
+    <div class="sport-icon sport-5">🏈</div>
+    <div class="sport-icon sport-6">🏐</div>
+  </div>
+
+  <!-- Header Section -->
+  <div class="header-section">
+    <div class="header-content">
+      <ion-button fill="clear" class="back-btn" (click)="goBack()">
+        <ion-icon name="chevron-back-outline"></ion-icon>
+      </ion-button>
+      <h1 class="page-title">Total Users</h1>
+      <div class="spacer"></div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Search and Filter Section -->
+    <div class="search-filter-section">
+      <ion-searchbar
+        placeholder="Search users..."
+        (ionInput)="onSearch($event)"
+        animated
+        clearIcon="close-circle"
+        class="custom-searchbar">
+      </ion-searchbar>
+
+      <div class="filter-options">
+        <ion-button
+          [class.active]="activeFilter === 'all'"
+          class="filter-btn"
+          (click)="setFilter('all')">
+          All
+        </ion-button>
+        <ion-button
+          [class.active]="activeFilter === 'active'"
+          class="filter-btn"
+          (click)="setFilter('active')">
+          Active
+        </ion-button>
+        <ion-button
+          [class.active]="activeFilter === 'inactive'"
+          class="filter-btn"
+          (click)="setFilter('inactive')">
+          Inactive
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Users List -->
+    <div class="users-list">
+      <div class="no-users" *ngIf="filteredUsers.length === 0">
+        <ion-icon name="people-outline" class="no-users-icon"></ion-icon>
+        <p class="no-users-text">{{noUsersMessageTitle}}</p>
+        <p class="no-users-subtitle">{{noUsersMessageSubtitle}}</p>
+      </div>
+
+      <div class="user-card" *ngFor="let user of filteredUsers" (click)="viewUserDetails(user.id)">
+        <div class="user-info">
+          <div class="user-avatar">
+            <ion-icon name="person"></ion-icon>
+          </div>
+          <div class="user-details">
+            <div class="user-name">{{user.name}}</div>
+            <div class="user-contact">{{user.contact}}</div>
+            <div class="user-email" *ngIf="user.email">{{user.email}}</div>
+          </div>
+        </div>
+        <div style="display: flex;">
+          <div class="user-stats">
+            <div class="stat">
+              <span class="stat-label">Balance</span>
+              <span class="stat-value">{{user.balance}}</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Status</span>
+              <span class="stat-value" [ngClass]="user.status">{{user.status}}</span>
+            </div>
+            <div class="delete-action">
+              <ion-icon name="trash-outline" class="delete-icon" (click)="deleteUser(user, $event)"></ion-icon>
+            </div>
+          </div>
+          <ion-icon name="chevron-forward" class="card-arrow"></ion-icon>
+      </div>
+      </div>
+    </div>
+  </div>
+</ion-content>

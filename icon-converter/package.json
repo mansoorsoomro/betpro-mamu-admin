@@ -1,0 +1,12 @@
+{
+  "name": "icon-converter",
+  "version": "1.0.0",
+  "description": "Convert SVG icons to PNG for BatPro Admin",
+  "main": "convert.js",
+  "scripts": {
+    "convert": "node convert.js"
+  },
+  "dependencies": {
+    "puppeteer": "^21.0.0"
+  }
+} 

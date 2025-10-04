@@ -1,0 +1,455 @@
+.card-info-content {
+  --background: #f5f5f5;
+
+  .header-section {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    padding: 50px 15px 25px;
+    border-radius: 0 0 40px 40px;
+    box-shadow: 0 8px 32px rgba(34, 197, 94, 0.2);
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+      opacity: 0.5;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    .header-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem;
+
+      .back-btn, .edit-btn {
+        --color: white;
+        --background: rgba(255, 255, 255, 0.2);
+        --border-radius: 18px;
+        width: 52px;
+        height: 52px;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        margin: 0;
+        padding: 0;
+
+        ion-icon {
+          font-size: 24px;
+          color: white;
+        }
+
+        &:hover {
+          transform: scale(1.05);
+          --background: rgba(255, 255, 255, 0.25);
+        }
+      }
+
+      .page-title {
+        color: white;
+        margin: 0;
+        font-size: 1.6rem;
+        font-weight: 700;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        letter-spacing: -0.5px;
+      }
+    }
+  }
+
+  .main-content {
+    padding: 1rem;
+
+    .card-preview-section {
+      margin-bottom: 1.5rem;
+
+      .card-preview {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        border-radius: 16px;
+        padding: 1.5rem;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+        &::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+          z-index: 1;
+        }
+
+        .card-chip {
+          position: absolute;
+          top: 1.5rem;
+          left: 1.5rem;
+          z-index: 2;
+
+          ion-icon {
+            font-size: 2rem;
+            color: #fbbf24;
+          }
+        }
+
+        .card-type {
+          position: absolute;
+          top: 1.5rem;
+          right: 1.5rem;
+          z-index: 2;
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          font-size: 0.9rem;
+          text-transform: uppercase;
+          letter-spacing: 1px;
+
+          ion-icon {
+            font-size: 1.2rem;
+          }
+        }
+
+        .card-number {
+          position: absolute;
+          bottom: 3rem;
+          left: 1.5rem;
+          z-index: 2;
+          font-size: 1.2rem;
+          letter-spacing: 2px;
+        }
+
+        .card-holder {
+          position: absolute;
+          bottom: 1.5rem;
+          left: 1.5rem;
+          z-index: 2;
+          font-size: 0.9rem;
+          text-transform: uppercase;
+          letter-spacing: 1px;
+        }
+
+        .card-expiry {
+          position: absolute;
+          bottom: 1.5rem;
+          right: 1.5rem;
+          z-index: 2;
+          font-size: 0.9rem;
+          letter-spacing: 1px;
+        }
+      }
+    }
+
+    .card-details-section {
+      margin-bottom: 1.5rem;
+
+      .section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 0.75rem;
+      }
+
+      .details-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+
+        .detail-item {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 0.75rem 0;
+          border-bottom: 1px solid #e2e8f0;
+
+          &:last-child {
+            border-bottom: none;
+          }
+
+          .detail-label {
+            color: #64748b;
+            font-size: 0.9rem;
+          }
+
+          .detail-value {
+            color: #1e293b;
+            font-weight: 500;
+          }
+
+          ion-label {
+            color: #64748b;
+            font-size: 0.9rem;
+          }
+
+          ion-input {
+            --color: #1e293b;
+            --padding-start: 0;
+            --padding-end: 0;
+            font-size: 0.9rem;
+          }
+        }
+      }
+    }
+
+    .stats-section {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+
+      .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+
+        .stat-label {
+          color: #64748b;
+          font-size: 0.9rem;
+          margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+          color: #1e293b;
+          font-size: 1.2rem;
+          font-weight: 600;
+
+          &.active {
+            color: #22c55e;
+          }
+        }
+      }
+    }
+
+    .transactions-section {
+      margin-bottom: 1.5rem;
+
+      .section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 0.75rem;
+      }
+
+      .transactions-list {
+        background: white;
+        border-radius: 16px;
+        padding: 1rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+
+        .no-transactions {
+          text-align: center;
+          padding: 3rem 1rem;
+          color: #64748b;
+
+          .no-transactions-icon {
+            font-size: 3rem;
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+          }
+
+          .no-transactions-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #1e293b;
+          }
+
+          .no-transactions-subtitle {
+            font-size: 0.9rem;
+            color: #94a3b8;
+          }
+        }
+
+        .transaction-item {
+          display: flex;
+          align-items: center;
+          padding: 1rem;
+          border-bottom: 1px solid #e2e8f0;
+
+          &:last-child {
+            border-bottom: none;
+          }
+
+          .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+
+            &.credit {
+              background: #dcfce7;
+              color: #16a34a;
+            }
+
+            &.debit {
+              background: #fee2e2;
+              color: #dc2626;
+            }
+
+            ion-icon {
+              font-size: 1.2rem;
+            }
+          }
+
+          .transaction-info {
+            flex: 1;
+
+            .transaction-description {
+              font-size: 0.9rem;
+              font-weight: 500;
+              color: #1e293b;
+              margin-bottom: 0.25rem;
+            }
+
+            .transaction-date {
+              font-size: 0.8rem;
+              color: #64748b;
+            }
+          }
+
+          .transaction-amount {
+            font-weight: 600;
+            font-size: 0.9rem;
+
+            &.credit {
+              color: #16a34a;
+            }
+
+            &.debit {
+              color: #dc2626;
+            }
+          }
+        }
+      }
+    }
+
+    .action-buttons, .edit-actions {
+      display: grid;
+      gap: 1rem;
+
+      .action-btn {
+        --background: #22c55e;
+        --background-hover: #16a34a;
+        --color: white;
+        --border-radius: 12px;
+        --box-shadow: 0 2px 8px rgba(34, 197, 94, 0.2);
+        font-weight: 500;
+        transition: all 0.3s ease;
+
+        &[color="danger"] {
+          --background: #ef4444;
+          --background-hover: #dc2626;
+          --box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+        }
+
+        &[color="medium"] {
+          --background: #e2e8f0;
+          --background-hover: #cbd5e1;
+          --color: #64748b;
+          --box-shadow: 0 2px 8px rgba(226, 232, 240, 0.2);
+        }
+
+        &:hover {
+          transform: translateY(-2px);
+          --box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+        }
+
+        ion-icon {
+          font-size: 1.2rem;
+          margin-right: 8px;
+        }
+      }
+    }
+  }
+}
+
+// Custom Toast Styles
+::ng-deep {
+  .custom-toast {
+    --background: white;
+    --border-radius: 12px;
+    --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    --min-height: 48px;
+    --min-width: 300px;
+    --max-width: 90%;
+    --padding-start: 16px;
+    --padding-end: 16px;
+    --padding-top: 12px;
+    --padding-bottom: 12px;
+
+    &.success {
+      --background: #dcfce7;
+      --color: #16a34a;
+    }
+
+    &.error {
+      --background: #fee2e2;
+      --color: #dc2626;
+    }
+
+    .toast-wrapper {
+      padding: 0;
+    }
+
+    .toast-message {
+      font-weight: 500;
+    }
+
+    .toast-button {
+      color: var(--color);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 0.5px;
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 576px) {
+  .card-info-content {
+    .main-content {
+      padding: 0.75rem;
+
+      .stats-section {
+        gap: 0.75rem;
+      }
+
+      .card-preview-section {
+        .card-preview {
+          padding: 1.25rem;
+
+          .card-number {
+            font-size: 1rem;
+          }
+
+          .card-holder, .card-expiry {
+            font-size: 0.8rem;
+          }
+        }
+      }
+    }
+  }
+} 

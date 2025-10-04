@@ -1,0 +1,120 @@
+<ion-content [fullscreen]="true" class="active-bets-content">
+  
+  <!-- Fixed Header -->
+  <div class="header-section">
+    <div class="header-content">
+      <ion-button 
+        fill="clear" 
+        class="back-btn"
+        (click)="goBack()">
+        <ion-icon name="arrow-back"></ion-icon>
+      </ion-button>
+      <h1 class="app-title">Active Bets</h1>
+      <div class="spacer"></div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    
+    <!-- Stats Cards -->
+    <div class="stats-section">
+      <div class="stat-card">
+        <div class="stat-info">
+          <div class="stat-label">Active Bets</div>
+          <div class="stat-value">{{ activeBetsCount }}</div>
+        </div>
+        <ion-icon name="time" class="stat-icon"></ion-icon>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-info">
+          <div class="stat-label">Total Amount</div>
+          <div class="stat-value">{{ totalAmount }}</div>
+        </div>
+        <ion-icon name="wallet" class="stat-icon"></ion-icon>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-info">
+          <div class="stat-label">Potential Win</div>
+          <div class="stat-value">{{ potentialWin }}</div>
+        </div>
+        <ion-icon name="trending-up" class="stat-icon"></ion-icon>
+      </div>
+    </div>
+
+    <!-- Active Bets List -->
+    <div class="bets-section">
+      <h2 class="section-title">Your Active Bets</h2>
+      
+      <div class="no-bets" *ngIf="activeBets.length === 0">
+        <ion-icon name="ticket-outline" class="no-bets-icon"></ion-icon>
+        <p class="no-bets-text">No Active Bets</p>
+        <p class="no-bets-subtitle">Place your bets to see them here</p>
+      </div>
+
+      <div class="bet-list" *ngIf="activeBets.length > 0">
+        <div class="bet-card" *ngFor="let bet of activeBets">
+          <div class="bet-header">
+            <span class="bet-id">#{{ bet.id }}</span>
+            <span class="bet-status" [style.background]="getStatusColor(bet.status)">
+              {{ bet.status }}
+            </span>
+          </div>
+          <div class="bet-details">
+            <div class="bet-match">
+              <span class="match-teams">{{ bet.match }}</span>
+              <span class="bet-type">{{ bet.type }}</span>
+            </div>
+            <div class="bet-amount">
+              <span class="amount-label">Amount</span>
+              <span class="amount-value">{{ bet.amount }}</span>
+            </div>
+          </div>
+          <div class="bet-footer">
+            <div class="bet-info">
+              <span class="bet-time">{{ bet.startTime }}</span>
+              <span class="bet-odds">Odds: {{ bet.odds }}</span>
+            </div>
+            <div class="bet-actions">
+              <ion-button 
+                fill="clear" 
+                class="action-btn"
+                (click)="viewBetDetails(bet)">
+                <ion-icon name="eye-outline"></ion-icon>
+              </ion-button>
+              <ion-button 
+                fill="clear" 
+                class="action-btn"
+                (click)="cancelBet(bet)"
+                [disabled]="!canCancelBet(bet)">
+                <ion-icon name="close-circle-outline"></ion-icon>
+              </ion-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Action Buttons -->
+  <div class="floating-buttons">
+    <ion-fab-button 
+      class="fab-share"
+      size="large"
+      (click)="onShare()"
+      data-label="Share">
+      <ion-icon name="share-social"></ion-icon>
+    </ion-fab-button>
+    
+    <ion-fab-button 
+      class="fab-help"
+      size="large"
+      (click)="onHelp()"
+      data-label="Support">
+      <ion-icon name="logo-whatsapp"></ion-icon>
+    </ion-fab-button> 
+  </div>
+
+</ion-content>

@@ -1,0 +1,115 @@
+<ion-content [fullscreen]="true" class="admin-profile-content">
+  <!-- Background Pattern -->
+  <div class="background-pattern"></div>
+  
+  <!-- Sports Elements -->
+  <div class="sports-elements">
+    <div class="sport-icon sport-1">🏆</div>
+    <div class="sport-icon sport-2">⚽</div>
+    <div class="sport-icon sport-3">🏀</div>
+    <div class="sport-icon sport-4">🎾</div>
+    <div class="sport-icon sport-5">🏈</div>
+    <div class="sport-icon sport-6">🏐</div>
+  </div>
+
+  <!-- Header -->
+  <div class="header-section">
+    <div class="header-content">
+      <ion-button 
+        fill="clear" 
+        class="back-btn"
+        (click)="goBack()">
+        <ion-icon name="arrow-back"></ion-icon>
+      </ion-button>
+      <h1 class="page-title">Admin Profile</h1>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <!-- Profile Card -->
+    <div class="profile-card">
+      <div class="profile-header">
+        <div class="profile-avatar">
+          <ion-icon name="person-circle-outline"></ion-icon>
+        </div>
+        <div class="profile-info">
+          <h2 class="profile-name">{{admin.name}}</h2>
+          <p class="profile-email">{{admin.email}}</p>
+          <div class="admin-badge">
+            <ion-icon name="shield-checkmark"></ion-icon>
+            <span>Administrator</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Information -->
+    <div class="info-section">
+      <h2 class="section-title">Admin Information</h2>
+      <div class="info-card">
+        <div class="info-item">
+          <div class="info-label">
+            <ion-icon name="id-card-outline"></ion-icon>
+            <span>Admin ID</span>
+          </div>
+          <div class="info-value">{{admin.id}}</div>
+        </div>
+        <!-- <div class="info-item">
+          <div class="info-label">
+            <ion-icon name="call-outline"></ion-icon>
+            <span>Phone Number</span>
+          </div>
+          <div class="info-value">{{admin.phone}}</div>
+        </div> -->
+        <div class="info-item">
+          <div class="info-label">
+            <ion-icon name="time-outline"></ion-icon>
+            <span>Last Login</span>
+          </div>
+          <div class="info-value">{{admin.lastLogin | date:'medium'}}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Settings -->
+    <div class="settings-section">
+      <h2 class="section-title">Admin Settings</h2>
+      <div class="settings-card">
+        <div class="settings-item" (click)="openWebsiteSettings()">
+          <div class="settings-label">
+            <ion-icon name="share-outline"></ion-icon>
+            <span>Share Settings</span>
+          </div>
+          <ion-icon name="chevron-forward" class="settings-arrow"></ion-icon>
+        </div>
+        <div class="settings-item" (click)="openWhatsAppSettings()">
+          <div class="settings-label">
+            <ion-icon name="logo-whatsapp"></ion-icon>
+            <span>WhatsApp Settings</span>
+          </div>
+          <ion-icon name="chevron-forward" class="settings-arrow"></ion-icon>
+        </div>
+        <!-- <div class="settings-item" (click)="openPaymentSettings()">
+          <div class="settings-label">
+            <ion-icon name="card-outline"></ion-icon>
+            <span>Payment Settings</span>
+          </div>
+          <ion-icon name="chevron-forward" class="settings-arrow"></ion-icon>
+        </div>
+        <div class="settings-item" (click)="openSecuritySettings()">
+          <div class="settings-label">
+            <ion-icon name="shield-outline"></ion-icon>
+            <span>Security Settings</span>
+          </div>
+          <ion-icon name="chevron-forward" class="settings-arrow"></ion-icon>
+        </div> -->
+      </div>
+    </div>
+
+    <!-- Logout Button -->
+    <ion-button expand="block" class="logout-btn" (click)="logout()">
+      <ion-icon name="log-out-outline" slot="start"></ion-icon>
+      Logout
+    </ion-button>
+  </div>
+</ion-content> 

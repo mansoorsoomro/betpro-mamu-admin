@@ -1,0 +1,164 @@
+<ion-content [fullscreen]="true" class="payment-options-content">
+  <!-- Header Section -->
+  <div class="header-section">
+    <div class="header-content">
+      <ion-button 
+        fill="clear" 
+        class="back-btn"
+        (click)="goBack()">
+        <ion-icon name="arrow-back"></ion-icon>
+      </ion-button>
+      <h1 class="page-title">Payment Options</h1>
+    </div>
+  </div>
+  
+  <div class="main-content">
+    <!-- Amount Selection -->
+    <div class="amount-section" *ngIf="!showPaymentProof">
+      <h2 class="section-title">Select Amount</h2>
+      
+      <!-- Quick Amount Buttons -->
+      <div class="quick-amounts">
+        <div class="amount-buttons">
+          <ion-button 
+            *ngFor="let amount of quickAmounts" 
+            [class.selected]="selectedAmount === amount"
+            fill="outline" 
+            class="amount-btn"
+            (click)="selectAmount(amount)">
+            {{amount | currency:'PKR':'symbol':'1.0-0'}}
+          </ion-button>
+        </div>
+      </div>
+      
+      <!-- Custom Amount Input -->
+      <div class="custom-amount-container">
+        <div class="input-wrapper">
+          <ion-icon name="wallet-outline" class="input-icon"></ion-icon>
+          <ion-input 
+            type="number" 
+            placeholder="Amount" 
+            [(ngModel)]="selectedAmount"
+            class="amount-input"
+            (ionInput)="onAmountChange($event)">
+          </ion-input>
+          <span class="currency-symbol">PKR</span>
+        </div>
+        
+        <!-- Amount Validation -->
+        <div class="amount-validation">
+          <div class="validation-item" [class.valid]="selectedAmount && selectedAmount >= 500">
+            <ion-icon name="checkmark-circle" [class.valid]="selectedAmount && selectedAmount >= 500"></ion-icon>
+            <span>Minimum amount: PKR 500</span>
+          </div>
+          <!-- <div class="validation-item" [class.valid]="selectedAmount && selectedAmount <= 100000">
+            <ion-icon name="checkmark-circle" [class.valid]="selectedAmount && selectedAmount <= 100000"></ion-icon>
+            <span>Maximum amount: PKR 100,000</span>
+          </div> -->
+        </div>
+        
+        <!-- Error Message -->
+        <div class="error-message" *ngIf="showAmountError">
+          <ion-icon name="alert-circle"></ion-icon>
+          <span>{{amountErrorMessage}}</span>
+        </div>
+      </div>
+      
+      <!-- Selected Amount Display -->
+      <div class="selected-amount-display" *ngIf="selectedAmount && selectedAmount >= 500">
+        <div class="amount-card">
+          <div class="amount-label">Selected Amount</div>
+          <div class="amount-value">{{selectedAmount | currency:'PKR':'symbol':'1.0-0'}}</div>
+          <div class="amount-note">Payment will be processed within 5 minutes</div>
+        </div>
+      </div>
+      
+      <!-- Next Button -->
+      <div class="next-button-container" *ngIf="selectedAmount && selectedAmount >= 500">
+        <ion-button 
+          expand="block" 
+          class="next-btn"
+          (click)="showPaymentProofSection()">
+          <ion-icon name="arrow-forward" slot="end"></ion-icon>
+          Next
+        </ion-button>
+      </div>
+    </div>
+    
+    <!-- Payment Proof Box -->
+    <div *ngIf="showPaymentProof" class="payment-proof-box">
+      <!-- Select Deposit Method -->
+      <h2 class="section-title">Select Deposit Method</h2>
+      <div class="deposit-methods">
+        <div 
+          *ngFor="let method of paymentMethods" 
+          class="deposit-method-card"
+          [class.selected]="selectedMethod?.name === method.name"
+          (click)="selectPaymentMethod(method)">
+          <div class="method-logo">
+            <span class="logo-text">{{method.name.charAt(0)}}</span>
+          </div>
+          <div class="method-details">
+            <h3 class="method-name">{{method.name}}</h3>
+            <div style="    padding: 0;padding-top: 15px;" class="account-info">
+              <p class="account-line"><span style="font-weight: bold;">Ac #:</span> <span style="font-weight: normal;color: #22c55e;font-weight: bold;"> {{method.mobileNumber}}</span></p>
+              <p class="account-line"><span style="font-weight: bold;">Ac Title#:</span> <span style="font-weight: normal;color: #22c55e;font-weight: bold;">{{method.accountTitle}}</span></p>
+            </div>
+          </div>
+          <div class="method-radio">
+            <ion-icon name="radio-button-on" *ngIf="selectedMethod?.name === method.name"></ion-icon>
+            <ion-icon name="radio-button-off" *ngIf="selectedMethod?.name !== method.name"></ion-icon>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Payment Proof -->
+      <h2 class="section-title">Payment Proof</h2>
+      <div class="file-upload-container">
+        <ion-button fill="outline" class="file-upload-btn" (click)="openGallery()">
+          <ion-icon name="document-outline" slot="start"></ion-icon>
+          Choose File
+        </ion-button>
+        <span class="file-status">{{selectedImage ? 'File selected' : 'no file selected'}}</span>
+      </div>
+      
+      <!-- Instructions -->
+      <div class="instructions-section">
+        <h3 class="instructions-title">Instructions:</h3>
+        <div class="instructions-list">
+          <div class="instruction-item">
+            <span class="instruction-number">1.</span>
+            <span class="instruction-text-en">Send payment on above account</span>
+          </div>
+          <div class="instruction-item">
+            <span class="instruction-number">2.</span>
+            <span class="instruction-text-en">Upload payment proof and submit</span>
+          </div>
+          <div class="instruction-item">
+            <span class="instruction-number">3.</span>
+            <span class="instruction-text-en">Payment will be approved in 30 minutes.</span>
+          </div>
+          
+          <div class="instruction-item">
+            <span class="instruction-number">1.</span>
+            <span class="instruction-text-ur">اوپر دیے گئے اکاؤنٹ پر ادائیگی بھیجیں</span>
+          </div>
+          <div class="instruction-item">
+            <span class="instruction-number">2.</span>
+            <span class="instruction-text-ur">ادائیگی کا ثبوت اپ لوڈ کریں اور جمع کروائیں</span>
+          </div>
+          <div class="instruction-item">
+            <span class="instruction-number">3.</span>
+            <span class="instruction-text-ur">ادائیگی کی منظوری 30 منٹ میں دی جائے گی</span>
+          </div>
+        </div>
+      </div>
+
+      <ion-button expand="block" class="submit-btn" (click)="submitPayment()" [disabled]="!selectedImage || !selectedMethod || isSubmitting">
+        <ion-spinner name="crescent" *ngIf="isSubmitting"></ion-spinner>
+        <ion-icon name="checkmark-circle-outline" slot="start" *ngIf="!isSubmitting"></ion-icon>
+        {{ isSubmitting ? 'Submitting...' : 'Submit Payment' }}
+      </ion-button>
+    </div>
+  </div>
+</ion-content> 

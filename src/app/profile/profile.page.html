@@ -1,0 +1,70 @@
+<ion-content [fullscreen]="true" class="profile-content">
+  <div class="profile-container">
+    
+    <!-- Header Section with Purple Background -->
+    <div class="header-section">
+      <div class="header-toolbar">
+        <ion-button fill="clear" class="back-btn" (click)="goBack()">
+          <ion-icon name="arrow-back" class="back-icon"></ion-icon>
+        </ion-button>
+        <h1 class="header-title">{{user.firstName}} {{user.lastName}}</h1>
+      </div>
+      
+      <!-- App Logo Section -->
+      <div class="logo-section">
+        <div class="logo-container">
+          <div class="logo-bg">
+            <div class="logo-sports">
+              <span class="trophy">🏆</span>
+              <span class="star">⭐</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Information Card -->
+    <div class="contact-info-card">
+      <h2 class="card-title">Account Information</h2>
+      
+      <div class="info-list">
+        <div class="info-item">
+          <div class="info-label">
+            <ion-icon name="person-outline"></ion-icon>
+            <span>Full Name</span>
+          </div>
+          <div class="info-value">{{user.firstName}} {{user.lastName}}</div>
+        </div>
+        
+        <div class="info-item">
+          <div class="info-label">
+            <ion-icon name="mail-outline"></ion-icon>
+            <span>Email</span>
+          </div>
+          <div class="info-value">{{user.email}}</div>
+        </div>
+        
+        <div class="info-item">
+          <div class="info-label">
+            <ion-icon name="call-outline"></ion-icon>
+            <span>Phone Number</span>
+          </div>
+          <div class="info-value">{{user.phone}}</div>
+        </div>
+        
+        <div class="info-item">
+          <div class="info-label">
+            <ion-icon name="checkmark-circle-outline"></ion-icon>
+            <span>Account Status</span>
+          </div>
+          <div class="info-value status" [class.pending]="user.status === 'pending'" [class.active]="user.status === 'active'">
+            {{user.status}}
+          </div>
+        </div>
+
+      </div>
+      
+      
+    </div>
+  </div>
+</ion-content> 

@@ -1,0 +1,221 @@
+<ion-content [fullscreen]="true" class="user-details-content">
+  <!-- Background Pattern -->
+  <div class="background-pattern"></div>
+  
+  <!-- Sports Elements -->
+  <div class="sports-elements">
+    <div class="sport-icon sport-1">🏆</div>
+    <div class="sport-icon sport-2">⚽</div>
+    <div class="sport-icon sport-3">🏀</div>
+    <div class="sport-icon sport-4">🎾</div>
+    <div class="sport-icon sport-5">🏈</div>
+    <div class="sport-icon sport-6">🏐</div>
+  </div>
+
+  <!-- Header -->
+  <div class="header-section">
+    <div class="header-content">
+      <ion-button fill="clear" class="back-btn" (click)="goBack()">
+        <ion-icon name="arrow-back"></ion-icon>
+      </ion-button>
+      <h1 class="page-title">User Details</h1>
+      <ion-button fill="clear" class="edit-btn" (click)="toggleEditMode()">
+        <ion-icon [name]="isEditMode ? 'close-outline' : 'create-outline'"></ion-icon>
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- User Profile -->
+    <div class="profile-section">
+      <div class="user-avatar">
+        <ion-icon name="person"></ion-icon>
+      </div>
+      
+      <div class="editable-fields" *ngIf="isEditMode; else viewMode">
+        <ion-item>
+          <ion-label position="stacked">First Name</ion-label>
+          <ion-input [(ngModel)]="editedUser.firstName" type="text"></ion-input>
+        </ion-item>
+        
+        <ion-item>
+          <ion-label position="stacked">Last Name</ion-label>
+          <ion-input [(ngModel)]="editedUser.lastName" type="text"></ion-input>
+        </ion-item>
+        
+        <ion-item>
+          <ion-label position="stacked">Email</ion-label>
+          <ion-input [(ngModel)]="editedUser.email" type="email"></ion-input>
+        </ion-item>
+        
+        <ion-item>
+          <ion-label position="stacked">Phone</ion-label>
+          <ion-input [(ngModel)]="editedUser.phone" type="tel"></ion-input>
+        </ion-item>
+        
+        <ion-item>
+          <ion-label position="stacked">Address</ion-label>
+          <ion-textarea [(ngModel)]="editedUser.address" rows="2"></ion-textarea>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Balance</ion-label>
+          <ion-input [(ngModel)]="editedUser.amount" type="number"></ion-input>
+          <ion-note slot="helper">Current balance: {{user?.amount}}</ion-note>
+        </ion-item>
+
+        <!-- BetPro Fields -->
+        <ion-item>
+          <ion-label position="stacked">BetPro Name</ion-label>
+          <ion-input [(ngModel)]="editedUser.BetProName" type="text"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">BetPro Status</ion-label>
+          <ion-toggle [(ngModel)]="editedUser.BetProStatus" color="success">
+            {{editedUser.BetProStatus ? 'Active' : 'Inactive'}}
+          </ion-toggle>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Password</ion-label>
+          <ion-input [(ngModel)]="editedUser.Password" [type]="showPassword ? 'text' : 'password'" class="password-input">
+          </ion-input>
+          <ion-button style="margin-top: 35px;" fill="clear" slot="end" (click)="showPassword = !showPassword">
+            <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+          </ion-button>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">BetPro Password</ion-label>
+          <ion-input [(ngModel)]="editedUser.BetProPassword" [type]="showBetProPassword ? 'text' : 'password'" class="password-input">
+          </ion-input>
+          <ion-button style="margin-top: 30px;" fill="clear" slot="end" (click)="showBetProPassword = !showBetProPassword">
+            <ion-icon [name]="showBetProPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+          </ion-button>
+        </ion-item>
+
+        <div class="edit-actions">
+          <ion-button fill="outline" color="medium" (click)="cancelEdit()">
+            Cancel
+          </ion-button>
+          <ion-button color="success" (click)="saveChanges()">
+            Save Changes
+          </ion-button>
+        </div>
+      </div>
+
+      <ng-template #viewMode>
+        <h2 class="user-name">{{user?.firstName}} {{user?.lastName}}</h2>
+        <p class="user-email">{{user?.email}}</p>
+        <p class="user-phone" *ngIf="user?.phone">{{user?.phone}}</p>
+        <p class="user-address" *ngIf="user?.address">{{user?.address}}</p>
+        <p class="user-amount" *ngIf="user?.amount">Amount: {{user?.amount}}</p>
+        <div class="user-status" [ngClass]="{
+          'active': user?.status === 'active',
+          'inactive': user?.status === 'inactive',
+          'pending': user?.status === 'pending'
+        }">
+          {{user?.status}}
+        </div>
+
+        <!-- BetPro Information -->
+        <div class="betpro-info">
+          <h3>BetPro Information</h3>
+          <div class="betpro-fields-container">
+            <div class="betpro-field">
+              <span class="label">BetPro Name:</span>
+              <span class="value">{{user?.BetProName || 'Not set'}}</span>
+            </div>
+            <div class="betpro-field">
+              <span class="label">BetPro Status:</span>
+              <span class="value" [ngClass]="{'active': user?.BetProStatus, 'inactive': !user?.BetProStatus}">
+                {{user?.BetProStatus ? 'Active' : 'Inactive'}}
+              </span>
+            </div>
+            <div class="betpro-field">
+              <span class="label">BetPro Password:</span>
+              <span class="value">
+                <ion-icon [name]="showBetProPassword ? 'eye-off-outline' : 'eye-outline'" 
+                         (click)="showBetProPassword = !showBetProPassword"></ion-icon>
+                {{showBetProPassword ? (user?.BetProPassword || 'Not set') : '••••••'}}
+              </span>
+            </div>
+            <div class="betpro-field">
+              <span class="label">Password:</span>
+              <span class="value">
+                <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" 
+                         (click)="showPassword = !showPassword"></ion-icon>
+                {{showPassword ? (user?.Password || 'Not set') : '••••••'}}
+              </span>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- User Stats -->
+    <div class="stats-section">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <ion-icon name="wallet-outline"></ion-icon>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">Balance</span>
+          <span class="stat-value">{{user?.amount}}</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">
+          <ion-icon name="time-outline"></ion-icon>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">Joined</span>
+          <span class="stat-value">{{user?.joinDate | date}}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transaction History -->
+    <div class="transactions-section">
+      <div class="section-header">
+        <ion-icon name="swap-vertical-outline" class="history-icon"></ion-icon>
+        <h3 class="transaction-history-title">Transaction History</h3>
+      </div>
+      <div class="transaction-totals">
+        <div class="total-row deposit">
+          <div class="icon-label">
+            <ion-icon name="arrow-down-circle-outline" class="deposit-icon"></ion-icon>
+            <span class="label">Total Completed Deposit</span>
+          </div>
+          <span class="value deposit-value">+ {{ totalCompletedDeposit }}</span>
+        </div>
+        <div class="total-row withdrawal">
+          <div class="icon-label">
+            <ion-icon name="arrow-up-circle-outline" class="withdrawal-icon"></ion-icon>
+            <span class="label">Total Completed Withdrawal</span>
+          </div>
+          <span class="value withdrawal-value">- {{ totalCompletedWithdrawal }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <!-- <ion-button expand="block" class="action-btn" (click)="sendPayment()">
+        <ion-icon name="send-outline" slot="start"></ion-icon>
+        Send Payment
+      </ion-button> -->
+      <ion-button 
+        expand="block" 
+        class="action-btn" 
+        [color]="user?.status === 'active' ? 'danger' : 'success'"
+        (click)="toggleUserStatus()">
+        <ion-icon [name]="user?.status === 'active' ? 'lock-closed-outline' : 'lock-open-outline'" slot="start"></ion-icon>
+        {{user?.status === 'active' ? 'Deactivate' : 'Activate'}} User
+      </ion-button>
+    </div>
+
+  </div>
+</ion-content> 

@@ -1,0 +1,85 @@
+<ion-content [fullscreen]="true" class="betting-history-content">
+  <!-- Fixed Header -->
+  <div class="header-section">
+    <div class="header-content">
+      <ion-button 
+        fill="clear" 
+        class="back-btn" 
+        (click)="goBack()">
+        <ion-icon name="arrow-back"></ion-icon>
+      </ion-button>
+      <h1 class="app-title">Betting History</h1>
+      <div class="spacer"></div>
+    </div>
+  </div>
+
+  <!-- Scrollable Content -->
+  <div class="scrollable-content">
+    <!-- Main Content -->
+    <div class="main-content">
+      
+      <!-- Stats Cards -->
+      <div class="stats-section">
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-label">Total Bets</div>
+            <div class="stat-value">{{ totalBets }}</div>
+          </div>
+          <ion-icon name="stats-chart" class="stat-icon"></ion-icon>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-label">Won Bets</div>
+            <div class="stat-value">{{ wonBets }}</div>
+          </div>
+          <ion-icon name="trophy" class="stat-icon"></ion-icon>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-label">Win Rate</div>
+            <div class="stat-value">{{ winRate }}%</div>
+          </div>
+          <ion-icon name="trending-up" class="stat-icon"></ion-icon>
+        </div>
+      </div>
+
+      <!-- Betting History -->
+      <div class="history-section">
+        <h2 class="section-title">Recent Bets</h2>
+        
+        <div class="no-history" *ngIf="bettingHistory.length === 0">
+          <ion-icon name="ticket-outline" class="no-history-icon"></ion-icon>
+          <p class="no-history-text">No Betting History</p>
+          <p class="no-history-subtitle">Your betting history will appear here</p>
+        </div>
+
+        <div class="bet-list" *ngIf="bettingHistory.length > 0">
+          <div class="bet-card" *ngFor="let bet of bettingHistory">
+            <div class="bet-header">
+              <span class="bet-id">#{{ bet.id }}</span>
+              <span class="bet-status" [style.background]="getStatusColor(bet.status)">
+                {{ bet.status }}
+              </span>
+            </div>
+            <div class="bet-details">
+              <div class="bet-match">
+                <span class="match-teams">{{ bet.match }}</span>
+                <span class="bet-type">{{ bet.type }}</span>
+              </div>
+              <div class="bet-amount">
+                <span class="amount-label">Amount</span>
+                <span class="amount-value">{{ bet.amount }}</span>
+              </div>
+            </div>
+            <div class="bet-footer">
+              <span class="bet-date">{{ bet.date }}</span>
+              <span class="bet-odds">Odds: {{ bet.odds }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>

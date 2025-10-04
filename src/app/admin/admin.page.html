@@ -1,0 +1,108 @@
+<ion-content [fullscreen]="true" class="admin-content">
+  <!-- Background Pattern -->
+  <div class="background-pattern"></div>
+  
+  <!-- Sports Elements -->
+  <div class="sports-elements">
+    <div class="sport-icon sport-1">🏆</div>
+    <div class="sport-icon sport-2">⚽</div>
+    <div class="sport-icon sport-3">🏀</div>
+    <div class="sport-icon sport-4">🎾</div>
+    <div class="sport-icon sport-5">🏈</div>
+    <div class="sport-icon sport-6">🏐</div>
+  </div>
+
+  <!-- Header -->
+  <div class="header-section">
+    <div class="header-content">
+      <div class="logo-section">
+        <div class="app-logo">
+          <img src="assets/icon.png" alt="App Logo" class="logo-image">
+        </div>
+      </div>
+      <h1 class="app-title">Admin</h1>
+      <ion-button 
+        fill="clear" 
+        class="profile-btn"
+        (click)="navigateTo('admin-profile')">
+        <div class="profile-avatar">
+          <ion-icon name="person"></ion-icon>
+        </div>
+      </ion-button>
+    </div>
+  </div>
+  
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Statistics Cards -->
+    <div class="stats-cards">
+      <div class="stat-card" (click)="navigateTo('transactions')">
+        <div class="card-icon">
+          <ion-icon name="wallet-outline"></ion-icon>
+        </div>
+        <div class="stat-label">Transactions</div>
+        <div class="stat-value">
+          <ion-spinner *ngIf="isLoadingTransactions" name="dots" class="small-spinner"></ion-spinner>
+          <span *ngIf="!isLoadingTransactions">{{transactionsCount}}</span>
+        </div>
+      </div>
+      <div class="stat-card" (click)="navigateTo('pending-users')">
+        <div class="card-icon">
+          <ion-icon name="hourglass-outline"></ion-icon>
+        </div>
+        <div class="stat-label">Pending Users</div>
+        <div class="stat-value">
+          <ion-spinner *ngIf="isLoadingPendingUsers" name="dots" class="small-spinner"></ion-spinner>
+          <span *ngIf="!isLoadingPendingUsers">{{pendingUsersCount}}</span>
+        </div>
+      </div>
+      <div class="stat-card" (click)="navigateTo('total-users')">
+        <div class="card-icon">
+          <ion-icon name="person-circle-outline"></ion-icon>
+        </div>
+        <div class="stat-label">Total Users</div>
+        <div class="stat-value">
+          <ion-spinner *ngIf="isLoadingTotalUsers" name="dots" class="small-spinner"></ion-spinner>
+          <span *ngIf="!isLoadingTotalUsers">{{totalUsersCount}}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Report Button -->
+    <div class="summary-report-section">
+      <ion-button 
+        class="summary-report-button"
+        expand="full"
+        shape="round"
+        (click)="navigateTo('summary-report')">
+        <ion-icon name="document-text-outline" slot="start"></ion-icon>
+        View Total Reports
+      </ion-button>
+    </div>
+
+    <!-- Info Sections -->
+    <div class="info-sections">
+      <div class="info-card">
+        <div class="info-icon">
+          <ion-icon name="time-outline"></ion-icon>
+        </div>
+        <div class="info-content">
+          <ion-spinner *ngIf="isLoadingInfo" name="dots" class="small-spinner"></ion-spinner>
+          <p *ngIf="!isLoadingInfo">{{timeInfo}}</p>
+        </div>
+        <ion-button fill="clear" class="edit-button" (click)="editInfo('time')">
+          <ion-icon name="pencil-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Add Payment Method Button -->
+    <div class="add-payment-section">
+      <ion-button expand="full" class="payment-btn" (click)="navigateTo('add-payment')">
+        <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+        Add Payment Method
+      </ion-button>
+    </div>
+  </div>
+
+</ion-content>

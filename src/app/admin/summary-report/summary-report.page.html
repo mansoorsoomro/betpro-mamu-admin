@@ -1,0 +1,206 @@
+<ion-content class="summary-report-content">
+  <!-- Header Section -->
+  <div class="header-section">
+    <div class="header-content">
+      <ion-button class="back-btn" fill="clear" routerLink="/admin">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+      <div class="title-section">
+        <h1 class="page-title">Summary Report</h1>
+        <p class="page-subtitle">Transaction overview and analytics</p>
+      </div>
+      <div class="spacer"></div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-container">
+      <div class="loading-card">
+        <ion-spinner name="crescent" class="loading-spinner"></ion-spinner>
+        <h3>Loading Summary Data</h3>
+        <p>Please wait while we fetch your transaction reports...</p>
+      </div>
+    </div>
+
+    <!-- Summary Cards Container -->
+    <div class="summary-grid" *ngIf="!loading">
+      <!-- Today's Summary Card -->
+      <div class="summary-card today-card">
+        <div class="card-header">
+          <div class="card-icon">
+            <ion-icon name="today-outline"></ion-icon>
+          </div>
+          <div class="card-title">
+            <h3>Today's Report</h3>
+            <span class="date-badge">{{getCurrentDate()}}</span>
+          </div>
+        </div>
+        
+        <div class="card-content">
+          <div *ngIf="todaySummary.approvedDeposits === 0 && todaySummary.rejectedDeposits === 0 && 
+                      todaySummary.approvedWithdrawals === 0 && todaySummary.rejectedWithdrawals === 0" 
+               class="no-data-state">
+            <ion-icon name="document-outline" class="no-data-icon"></ion-icon>
+            <p>No transactions for today</p>
+          </div>
+          
+          <div *ngIf="todaySummary.approvedDeposits > 0 || todaySummary.rejectedDeposits > 0 || 
+                      todaySummary.approvedWithdrawals > 0 || todaySummary.rejectedWithdrawals > 0"
+               class="summary-stats">
+            <div class="stat-row">
+              <div class="stat-item approved">
+                <ion-icon name="checkmark-circle-outline"></ion-icon>
+                <div class="stat-details">
+                  <span class="stat-value">{{todaySummary.approvedDeposits}}</span>
+                  <span class="stat-label">Approved Deposits</span>
+                </div>
+              </div>
+              <div class="stat-item rejected">
+                <ion-icon name="close-circle-outline"></ion-icon>
+                <div class="stat-details">
+                  <span class="stat-value">{{todaySummary.rejectedDeposits}}</span>
+                  <span class="stat-label">Rejected Deposits</span>
+                </div>
+              </div>
+            </div>
+            <div class="stat-row">
+              <div class="stat-item approved">
+                <ion-icon name="checkmark-circle-outline"></ion-icon>
+                <div class="stat-details">
+                  <span class="stat-value">{{todaySummary.approvedWithdrawals}}</span>
+                  <span class="stat-label">Approved Withdrawals</span>
+                </div>
+              </div>
+              <div class="stat-item rejected">
+                <ion-icon name="close-circle-outline"></ion-icon>
+                <div class="stat-details">
+                  <span class="stat-value">{{todaySummary.rejectedWithdrawals}}</span>
+                  <span class="stat-label">Rejected Withdrawals</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Yesterday's Summary Card -->
+      <div class="summary-card yesterday-card">
+        <div class="card-header">
+          <div class="card-icon">
+            <ion-icon name="calendar-outline"></ion-icon>
+          </div>
+          <div class="card-title">
+            <h3>Yesterday's Report</h3>
+            <span class="date-badge">{{getYesterdayDate()}}</span>
+          </div>
+        </div>
+        
+        <div class="card-content">
+          <div *ngIf="yesterdaySummary.approvedDeposits === 0 && yesterdaySummary.rejectedDeposits === 0 && 
+                      yesterdaySummary.approvedWithdrawals === 0 && yesterdaySummary.rejectedWithdrawals === 0" 
+               class="no-data-state">
+            <ion-icon name="document-outline" class="no-data-icon"></ion-icon>
+            <p>No transactions for yesterday</p>
+          </div>
+          
+          <div *ngIf="yesterdaySummary.approvedDeposits > 0 || yesterdaySummary.rejectedDeposits > 0 || 
+                      yesterdaySummary.approvedWithdrawals > 0 || yesterdaySummary.rejectedWithdrawals > 0"
+               class="summary-stats">
+            <div class="stat-row">
+              <div class="stat-item approved">
+                <ion-icon name="checkmark-circle-outline"></ion-icon>
+                <div class="stat-details">
+                  <span class="stat-value">{{yesterdaySummary.approvedDeposits}}</span>
+                  <span class="stat-label">Approved Deposits</span>
+                </div>
+              </div>
+              <div class="stat-item rejected">
+                <ion-icon name="close-circle-outline"></ion-icon>
+                <div class="stat-details">
+                  <span class="stat-value">{{yesterdaySummary.rejectedDeposits}}</span>
+                  <span class="stat-label">Rejected Deposits</span>
+                </div>
+              </div>
+            </div>
+            <div class="stat-row">
+              <div class="stat-item approved">
+                <ion-icon name="checkmark-circle-outline"></ion-icon>
+                <div class="stat-details">
+                  <span class="stat-value">{{yesterdaySummary.approvedWithdrawals}}</span>
+                  <span class="stat-label">Approved Withdrawals</span>
+                </div>
+              </div>
+              <div class="stat-item rejected">
+                <ion-icon name="close-circle-outline"></ion-icon>
+                <div class="stat-details">
+                  <span class="stat-value">{{yesterdaySummary.rejectedWithdrawals}}</span>
+                  <span class="stat-label">Rejected Withdrawals</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- This Month's Summary Card -->
+      <div class="summary-card month-card">
+        <div class="card-header">
+          <div class="card-icon">
+            <ion-icon name="calendar-number-outline"></ion-icon>
+          </div>
+          <div class="card-title">
+            <h3>This Month's Report</h3>
+            <span class="date-badge">{{getCurrentMonth()}}</span>
+          </div>
+        </div>
+        
+        <div class="card-content">
+          <div *ngIf="monthSummary.approvedDeposits === 0 && monthSummary.rejectedDeposits === 0 && 
+                      monthSummary.approvedWithdrawals === 0 && monthSummary.rejectedWithdrawals === 0" 
+               class="no-data-state">
+            <ion-icon name="document-outline" class="no-data-icon"></ion-icon>
+            <p>No transactions for this month</p>
+          </div>
+          
+          <div *ngIf="monthSummary.approvedDeposits > 0 || monthSummary.rejectedDeposits > 0 || 
+                      monthSummary.approvedWithdrawals > 0 || monthSummary.rejectedWithdrawals > 0"
+               class="summary-stats">
+            <div class="stat-row">
+              <div class="stat-item approved">
+                <ion-icon name="checkmark-circle-outline"></ion-icon>
+                <div class="stat-details">
+                  <span class="stat-value">{{monthSummary.approvedDeposits}}</span>
+                  <span class="stat-label">Approved Deposits</span>
+                </div>
+              </div>
+              <div class="stat-item rejected">
+                <ion-icon name="close-circle-outline"></ion-icon>
+                <div class="stat-details">
+                  <span class="stat-value">{{monthSummary.rejectedDeposits}}</span>
+                  <span class="stat-label">Rejected Deposits</span>
+                </div>
+              </div>
+            </div>
+            <div class="stat-row">
+              <div class="stat-item approved">
+                <ion-icon name="checkmark-circle-outline"></ion-icon>
+                <div class="stat-details">
+                  <span class="stat-value">{{monthSummary.approvedWithdrawals}}</span>
+                  <span class="stat-label">Approved Withdrawals</span>
+                </div>
+              </div>
+              <div class="stat-item rejected">
+                <ion-icon name="close-circle-outline"></ion-icon>
+                <div class="stat-details">
+                  <span class="stat-value">{{monthSummary.rejectedWithdrawals}}</span>
+                  <span class="stat-label">Rejected Withdrawals</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>

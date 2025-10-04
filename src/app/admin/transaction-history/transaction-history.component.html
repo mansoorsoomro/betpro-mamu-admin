@@ -1,0 +1,103 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Transaction History</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="ion-padding">
+    <!-- Search Bar -->
+    <ion-searchbar
+      placeholder="Search by name or ID"
+      (ionInput)="onSearch($event)"
+      animated
+      class="search-bar"
+    ></ion-searchbar>
+
+    <!-- Type Filters -->
+    <ion-segment [(ngModel)]="selectedFilter" (ionChange)="applyFilter($event.detail.value)">
+      <ion-segment-button *ngFor="let filter of filters" [value]="filter.value">
+        {{ filter.label }}
+      </ion-segment-button>
+    </ion-segment>
+
+    <!-- Status Filters -->
+    <ion-segment [(ngModel)]="selectedStatusFilter" (ionChange)="applyStatusFilter($event.detail.value)" class="status-segment">
+      <ion-segment-button *ngFor="let filter of statusFilters" [value]="filter.value">
+        {{ filter.label }}
+      </ion-segment-button>
+    </ion-segment>
+
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="loading-container">
+      <ion-spinner></ion-spinner>
+    </div>
+
+    <!-- Transaction List -->
+    <ion-list *ngIf="!isLoading">
+      <ion-item *ngFor="let transaction of filteredTransactions" class="transaction-item">
+        <ion-grid>
+          <ion-row>
+            <ion-col size="2" class="ion-text-center">
+              <ion-icon [name]="getTransactionIcon(transaction.type)" [color]="transaction.type === 'deposit' ? 'success' : 'danger'" size="large"></ion-icon>
+            </ion-col>
+            <ion-col size="10">
+              <ion-row>
+                <ion-col size="12">
+                  <h2>{{ transaction.userName }}</h2>
+                  <p>ID: {{ transaction.id }}</p>
+                </ion-col>
+              </ion-row>
+              <ion-row>
+                <ion-col size="6">
+                  <p>Amount: {{ transaction.amount }}</p>
+                  <p>Type: {{ transaction.type | titlecase }}</p>
+                </ion-col>
+                <ion-col size="6">
+                  <p>Status: 
+                    <ion-badge [color]="transaction.status === 'completed' ? 'success' : 'danger'">
+                      {{ transaction.status | titlecase }}
+                    </ion-badge>
+                  </p>
+                  <p>Date: {{ transaction.date | date:'medium' }}</p>
+                </ion-col>
+              </ion-row>
+              <ion-row *ngIf="transaction.paymentMethod">
+                <ion-col size="12">
+                  <p>Payment Method: {{ transaction.paymentMethod }}</p>
+                  <p *ngIf="transaction.referenceId">Reference ID: {{ transaction.referenceId }}</p>
+                </ion-col>
+              </ion-row>
+              <ion-row *ngIf="transaction.proofImageUrl">
+                <ion-col size="12">
+                  <ion-button fill="clear" (click)="openImageViewer(transaction.proofImageUrl)">
+                    View Proof
+                  </ion-button>
+                </ion-col>
+              </ion-row>
+              <ion-row>
+                <ion-col size="12">
+                  <ion-button fill="clear" (click)="openUserProfile(transaction.userId)">
+                    View User Profile
+                  </ion-button>
+                </ion-col>
+              </ion-row>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-item>
+    </ion-list>
+
+    <!-- No Results Message -->
+    <div *ngIf="!isLoading && filteredTransactions.length === 0" class="no-results">
+      <ion-text color="medium">
+        <p>No transactions found</p>
+      </ion-text>
+    </div>
+  </div>
+</ion-content> 

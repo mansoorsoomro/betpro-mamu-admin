@@ -1,0 +1,67 @@
+<ion-content [fullscreen]="true" class="user-history-content">
+  <!-- Header -->
+  <div class="header-section">
+    <div class="header-content">
+      <ion-button fill="clear" class="back-btn" (click)="goBack()">
+        <ion-icon name="arrow-back"></ion-icon>
+      </ion-button>
+      <h1 class="page-title">User History</h1>
+      <div class="spacer"></div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Search and Filter -->
+    <div class="search-filter-section">
+      <ion-searchbar
+        placeholder="Search users..."
+        [(ngModel)]="searchQuery"
+        (ionInput)="onSearch($event)">
+      </ion-searchbar>
+      <div class="filter-options">
+        <ion-button fill="clear" class="filter-btn" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">
+          All
+        </ion-button>
+        <ion-button fill="clear" class="filter-btn" [class.active]="activeFilter === 'active'" (click)="setFilter('active')">
+          Active
+        </ion-button>
+        <ion-button fill="clear" class="filter-btn" [class.active]="activeFilter === 'inactive'" (click)="setFilter('inactive')">
+          Inactive
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- User List -->
+    <div class="user-list">
+      <div class="no-users" *ngIf="filteredUsers.length === 0">
+        <ion-icon name="people-outline" class="no-users-icon"></ion-icon>
+        <p class="no-users-text">No Users Found</p>
+        <p class="no-users-subtitle">Try adjusting your search or filters</p>
+      </div>
+
+      <div class="user-card" *ngFor="let user of filteredUsers" (click)="viewUserDetails(user.id)">
+        <div class="user-info">
+          <div class="user-avatar">
+            <ion-icon name="person"></ion-icon>
+          </div>
+          <div class="user-details">
+            <div class="user-name">{{user.name}}</div>
+            <div class="user-email">{{user.email}}</div>
+          </div>
+        </div>
+        <div class="user-stats">
+          <div class="stat">
+            <span class="stat-label">Balance</span>
+            <span class="stat-value">{{user.balance}}</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Status</span>
+            <span class="stat-value" [class.active]="user.status === 'active'">{{user.status}}</span>
+          </div>
+        </div>
+        <ion-icon name="chevron-forward" class="card-arrow"></ion-icon>
+      </div>
+    </div>
+  </div>
+</ion-content> 

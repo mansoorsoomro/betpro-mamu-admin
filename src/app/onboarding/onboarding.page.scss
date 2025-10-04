@@ -1,0 +1,247 @@
+.onboarding-content {
+  --background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.onboarding-container {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  z-index: 2;
+}
+
+.background-pattern {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+  z-index: 1;
+}
+
+.skip-section {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 10;
+
+  .skip-btn {
+    --color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+    font-size: 0.9rem;
+  }
+}
+
+.slides-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.onboarding-slides {
+  width: 100%;
+  height: 100%;
+}
+
+.slide-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  height: 100%;
+}
+
+.sports-elements {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 1;
+
+  .sport-icon {
+    position: absolute;
+    font-size: 1.5rem;
+    opacity: 0.1;
+    animation: float 6s ease-in-out infinite;
+
+    &.sport-1 {
+      top: 15%;
+      left: 15%;
+      animation-delay: 0s;
+    }
+    &.sport-2 {
+      top: 25%;
+      right: 20%;
+      animation-delay: 1s;
+    }
+    &.sport-3 {
+      top: 65%;
+      left: 10%;
+      animation-delay: 2s;
+    }
+    &.sport-4 {
+      top: 75%;
+      right: 15%;
+      animation-delay: 3s;
+    }
+  }
+}
+
+.illustration-container {
+  margin-bottom: 3rem;
+  position: relative;
+  z-index: 3;
+
+  .illustration-bg {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+
+    .main-illustration {
+      font-size: 4rem;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .icon-overlay {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      background: linear-gradient(45deg, #ec1f20, #ff4757);
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 15px rgba(236, 31, 32, 0.3);
+
+      .feature-icon {
+        font-size: 1.5rem;
+        color: #2d3748;
+      }
+    }
+  }
+}
+
+.content-section {
+  z-index: 3;
+  position: relative;
+  max-width: 400px;
+
+  .slide-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0 0 1rem 0;
+    line-height: 1.2;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  }
+
+  .slide-subtitle {
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.6;
+    margin: 0;
+    font-weight: 300;
+  }
+}
+
+.bottom-section {
+  padding: 2rem;
+  z-index: 3;
+  position: relative;
+}
+
+.pagination-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+
+    &.active {
+      background: #ec1f20;
+      transform: scale(1.2);
+    }
+  }
+}
+
+.navigation-section {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  .prev-btn {
+    --color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+  }
+
+  .spacer {
+    flex: 1;
+  }
+
+  .next-btn {
+    --background: linear-gradient(45deg, #ec1f20, #ff4757);
+    --color: #2d3748;
+    --border-radius: 50px;
+    --padding-start: 2rem;
+    --padding-end: 2rem;
+    --padding-top: 1rem;
+    --padding-bottom: 1rem;
+    font-weight: 600;
+    // box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+    transition: all 0.3s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      // box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+    }
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}

@@ -1,0 +1,88 @@
+<ion-content [fullscreen]="true" class="cards-content">
+  <!-- Header Section -->
+  <div class="header-section">
+    <div class="header-content">
+      <ion-button fill="clear" class="back-btn" (click)="goBack()">
+        <ion-icon name="chevron-back-outline"></ion-icon>
+      </ion-button>
+      <h1 class="page-title">Cards</h1>
+      <div class="spacer"></div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Search and Filter Section -->
+    <div class="search-filter-section">
+      <ion-searchbar
+        placeholder="Search cards..."
+        (ionInput)="onSearch($event)"
+        animated
+        clearIcon="close-circle"
+        class="custom-searchbar">
+      </ion-searchbar>
+
+      <div class="filter-options">
+        <ion-button
+          [class.active]="activeFilter === 'all'"
+          class="filter-btn"
+          (click)="setFilter('all')">
+          All
+        </ion-button>
+        <ion-button
+          [class.active]="activeFilter === 'active'"
+          class="filter-btn"
+          (click)="setFilter('active')">
+          Active
+        </ion-button>
+        <ion-button
+          [class.active]="activeFilter === 'inactive'"
+          class="filter-btn"
+          (click)="setFilter('inactive')">
+          Inactive
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Cards List -->
+    <div class="cards-list">
+      <div class="no-cards" *ngIf="filteredCards.length === 0">
+        <ion-icon name="card-outline" class="no-cards-icon"></ion-icon>
+        <p class="no-cards-text">{{noCardsMessageTitle}}</p>
+        <p class="no-cards-subtitle">{{noCardsMessageSubtitle}}</p>
+      </div>
+
+      <div class="card-item" *ngFor="let card of filteredCards" (click)="viewCardDetails(card.id)">
+        <!-- Left section: Card Preview and Info -->
+        <div class="card-left-section">
+          <div class="card-preview">
+            <div class="card-chip">
+              <ion-icon name="card"></ion-icon>
+            </div>
+            <div class="card-type">
+              {{card.type.toUpperCase()}}
+            </div>
+          </div>
+          <div class="card-info">
+            <div class="card-number">{{ "**** **** **** " + (card.cardNumber | slice:-4) }}</div>
+            <div class="card-holder">{{card.cardHolder}}</div>
+            <div class="card-expiry">Expires {{card.expiryDate}}</div>
+          </div>
+        </div>
+
+        <!-- Right section: Card Stats -->
+        <div class="card-stats">
+          <div class="stat">
+            <span class="stat-label">Balance</span>
+            <span class="stat-value">{{card.balance}}</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Status</span>
+            <span class="stat-value" [class.active]="card.status === 'active'">{{card.status}}</span>
+          </div>
+        </div>
+        <ion-icon name="chevron-forward" class="card-arrow"></ion-icon>
+      </div>
+    </div>
+  </div>
+</ion-content> 

@@ -1,0 +1,244 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+@import "@ionic/angular/css/palettes/dark.system.css";
+
+/* Global scroll behavior */
+ion-content {
+  --overflow: auto;
+  --overscroll-behavior: contain;
+}
+
+.scroll-content {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Ensure content containers don't restrict scrolling */
+ion-content > .scroll-y {
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* Fix for iOS momentum scrolling */
+.ios ion-content {
+  --overflow: auto;
+  --overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Fix for Android scrolling */
+.md ion-content {
+  --overflow: auto;
+  --overscroll-behavior: contain;
+}
+
+.proof-image-modal {
+  --height: auto;
+  --max-height: 90vh;
+  --border-radius: 16px;
+  --box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  
+  ion-content {
+    --background: #ffffff;
+  }
+  
+  ion-toolbar {
+    --background: #ffffff;
+    --border-color: #e2e8f0;
+  }
+  
+  ion-title {
+    font-weight: 600;
+    color: #0f172a;
+  }
+  
+  ion-button {
+    --color: #64748b;
+    
+    &:hover {
+      --color: #0f172a;
+    }
+  }
+}
+
+.proof-image-alert {
+  --min-width: 300px;
+  --max-width: 90vw;
+  
+  .alert-wrapper {
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  
+  .alert-head {
+    background: #f8fafc;
+    padding: 16px;
+    border-bottom: 1px solid #e2e8f0;
+    
+    .alert-title {
+      color: #0f172a;
+      font-weight: 600;
+      font-size: 1.2rem;
+    }
+  }
+  
+  .alert-message {
+    padding: 16px;
+    color: #0f172a;
+  }
+  
+  .alert-button-confirm {
+    --color: #22c55e;
+    font-weight: 600;
+    
+    &:hover {
+      --color: #16a34a;
+    }
+  }
+}
+
+.full-screen-image-viewer-modal {
+  --width: 100%;
+  --height: 100%;
+  --border-radius: 0;
+  --box-shadow: none;
+  
+  ion-content {
+    --background: #000;
+  }
+
+  ion-toolbar {
+    --background: #000;
+    --color: #fff;
+    --border-color: transparent;
+  }
+  
+  ion-title {
+    color: #fff;
+  }
+
+  ion-button {
+    --color: #fff;
+  }
+}
+
+.auto-height-modal {
+  --height: auto; /* This will make the sheet automatically size based on its content */
+  --max-height: 90vh; /* Optional: Sets a maximum height for the modal */
+  --border-radius: 20px 20px 0 0; /* Rounded corners only at the top */
+  --box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.1);
+
+  ion-backdrop {
+    opacity: 0.6; /* Slightly darker backdrop */
+  }
+
+  .ion-page {
+    contain: layout size style;
+  }
+
+  .modal-wrapper {
+    overflow: visible;
+  }
+
+  ion-content {
+    --background: #ffffff;
+  }
+
+  ion-toolbar {
+    --background: #ffffff;
+    --border-color: transparent; /* Remove toolbar border */
+    --min-height: 56px;
+  }
+
+  ion-title {
+    font-weight: 600;
+    color: #1e293b;
+  }
+
+  ion-buttons {
+    ion-button {
+      --color: #64748b;
+      font-size: 1.2rem;
+    }
+  }
+
+  ion-item {
+    --background: #ffffff;
+    --border-color: #e2e8f0; /* Item divider color */
+    --highlight-background: transparent;
+    --padding-start: 0;
+    --inner-padding-end: 0;
+
+    ion-label {
+      font-size: 0.95rem;
+      color: #64748b;
+    }
+
+    ion-input {
+      --padding-top: 10px;
+      --padding-bottom: 10px;
+      font-size: 1rem;
+      color: #1e293b;
+    }
+  }
+}
+
+/* Toast Styles */
+.success-toast {
+  --background: #22c55e;
+  --color: white;
+  --border-radius: 12px;
+  --box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+}
+
+.error-toast {
+  --background: #ef4444;
+  --color: white;
+  --border-radius: 12px;
+  --box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+/* Alert Styles */
+.alert-button-confirm {
+  --color: #22c55e;
+  font-weight: 600;
+}
+
+.alert-button-danger {
+  --color: #ef4444;
+  font-weight: 600;
+}

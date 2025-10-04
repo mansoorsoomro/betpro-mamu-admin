@@ -1,0 +1,7 @@
+{
+  "name": "Betpro Master Admin",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

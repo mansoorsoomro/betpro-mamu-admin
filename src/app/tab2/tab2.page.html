@@ -1,0 +1,37 @@
+<ion-content [fullscreen]="true" class="bpro-content">
+  <div class="bpro-container">
+    <div class="bpro-card">
+      <div class="bpro-header">
+        <div class="bpro-icon">
+          <ion-icon name="trophy"></ion-icon>
+        </div>
+        <h2 class="bpro-title">BPro Exchange</h2>
+        <p class="bpro-subtitle">Access your BPro trading platform</p>
+      </div>
+      
+      <div class="bpro-info">
+        <div class="info-item">
+          <ion-icon name="shield-checkmark" class="info-icon"></ion-icon>
+          <span>Secure trading platform</span>
+        </div>
+        <div class="info-item">
+          <ion-icon name="time" class="info-icon"></ion-icon>
+          <span>24/7 market access</span>
+        </div>
+        <div class="info-item">
+          <ion-icon name="trending-up" class="info-icon"></ion-icon>
+          <span>Real-time data</span>
+        </div>
+      </div>
+      
+      <ion-button 
+        class="login-btn"
+        expand="block" 
+        (click)="openLoginPage()">
+        <ion-icon name="log-in" slot="start"></ion-icon>
+        Open BPro Exchange Login
+      </ion-button>
+    </div>
+  </div>
+</ion-content>
+

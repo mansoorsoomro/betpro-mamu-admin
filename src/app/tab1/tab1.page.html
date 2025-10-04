@@ -1,0 +1,95 @@
+<ion-content [fullscreen]="true" class="dashboard-content">
+  <!-- Scrollable Content -->
+  <div class="scrollable-content">
+    <!-- Main Content -->
+    <div class="main-content">
+
+
+      <div class="action-buttons-grid">
+        <ion-button class="deposit-action-btn" (click)="onDeposit()">
+          <ion-icon name="chevron-up-outline" slot="start"></ion-icon>
+          DEPOSIT
+        </ion-button>
+        <ion-button class="withdraw-action-btn" (click)="onWithdraw()">
+          <ion-icon name="chevron-down-outline" slot="start"></ion-icon>
+          WITHDRAW
+        </ion-button>
+        <ion-button class="bpro-info-btn" (click)="showBproInfo()">
+          BPRO INFO
+        </ion-button>
+      </div>
+
+      <!-- Scrolling News Ticker -->
+      <div class="news-ticker-container">
+        <div class="news-ticker">
+          <div class="news-ticker-content">
+            <span class="news-text">kush samj naa aaye to helpline number pr rabta kry</span>
+            <span class="news-text">kush samj naa aaye to helpline number pr rabta kry</span>
+            <span class="news-text">kush samj naa aaye to helpline number pr rabta kry</span>
+            <span class="news-text">kush samj naa aaye to helpline number pr rabta kry</span>
+            <span class="news-text">kush samj naa aaye to helpline number pr rabta kry</span>
+            <span class="news-text">kush samj naa aaye to helpline number pr rabta kry</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="transaction-section">        
+        <div class="no-history" *ngIf="transactions.length === 0">
+          <ion-icon name="receipt-outline" class="no-history-icon"></ion-icon>
+          <p class="no-history-text">No Transactions Yet</p>
+          <p class="no-history-subtitle">Your transaction history will appear here</p>
+        </div>
+
+        <div class="transaction-list" *ngIf="transactions.length > 0">
+          <div class="transaction-item" [class.has-image]="transaction.proofImageUrl" *ngFor="let transaction of displayedTransactions" (click)="transaction.proofImageUrl && openImageViewer(transaction.proofImageUrl)">
+            <div class="transaction-icon" [style.background-color]="getTransactionTypeColor(transaction.type)">
+              <span class="transaction-letter">{{getTransactionTypeIcon(transaction.type)}}</span>
+            </div>
+            <div class="transaction-info">
+              <div class="transaction-header">
+                <span class="transaction-title">
+                  {{transaction.type | titlecase}}
+                  <ion-icon name="image-outline" class="image-indicator" *ngIf="transaction.proofImageUrl"></ion-icon>
+                </span>
+                <span class="transaction-amount">Rs. {{transaction.amount}}</span>
+              </div>
+              <div class="transaction-details">
+                <div class="transaction-info-left">
+                  <span class="transaction-subtitle" *ngIf="transaction.type === 'deposit'">
+                    To BatPro App
+                  </span>
+                  <span class="transaction-subtitle" *ngIf="transaction.type === 'withdraw'">
+                    <span *ngIf="transaction.accountNumber">Account: {{transaction.accountNumber}}</span>
+                    <span *ngIf="transaction.senderName"> - {{transaction.senderName}}</span>
+                  </span>
+                </div>
+                <div class="transaction-status" [style.background-color]="getStatusColor(transaction.status)">
+                  <ion-icon [name]="getStatusIcon(transaction.status)"></ion-icon>
+                  <span>{{transaction.status | titlecase}}</span>
+                </div>
+              </div>
+              <span class="transaction-date">{{transaction.date | date:'dd-MM-yyyy HH:mm a'}}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- See More Button -->
+        <div class="see-more-container" *ngIf="transactions.length > 4 && !showAllTransactions">
+          <ion-button fill="clear" (click)="toggleShowAllTransactions()">
+            <ion-icon name="chevron-down-outline" slot="start"></ion-icon>
+            See More
+          </ion-button>
+        </div>
+
+        <!-- See Less Button -->
+        <div class="see-more-container" *ngIf="showAllTransactions">
+          <ion-button fill="clear" (click)="toggleShowAllTransactions()">
+            <ion-icon name="chevron-up-outline" slot="start"></ion-icon>
+            See Less
+          </ion-button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>

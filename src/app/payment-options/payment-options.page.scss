@@ -1,0 +1,691 @@
+.payment-options-content {
+  --background: #f8fafc;
+}
+
+.header-section {
+  background: #ffffff;
+  // padding: 60px 24px 24px;
+  color: #1e293b;
+  border-radius: 0 0 24px 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.back-btn {
+  --color: #1e293b;
+  --background: #f1f5f9;
+  --border-radius: 18px;
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 52px;
+  height: 52px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:hover {
+    transform: scale(1.05);
+    --background: #e2e8f0;
+  }
+
+  ion-icon {
+    font-size: 24px;
+  }
+}
+
+.page-title {
+  color: #1e293b;
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.5px;
+}
+
+.main-content {
+  padding: 24px;
+  padding-bottom: 100px;
+}
+
+.section-title {
+  color: #0f172a;
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  letter-spacing: -0.5px;
+}
+
+.amount-section {
+  margin-bottom: 32px;
+}
+
+// Quick Amount Buttons
+.quick-amounts {
+  margin-bottom: 24px;
+}
+
+.amount-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.amount-btn {
+  --border-radius: 12px;
+  --border-width: 2px;
+  --border-color: #e2e8f0;
+  --color: #64748b;
+  --background: #ffffff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  height: 48px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  &:hover {
+    --border-color: #22c55e;
+    --color: #22c55e;
+    transform: translateY(-2px);
+    --box-shadow: 0 4px 12px rgba(34, 197, 94, 0.15);
+  }
+  
+  &.selected {
+    --background: linear-gradient(135deg, #22c55e, #16a34a);
+    --color: white;
+    --border-color: transparent;
+    --box-shadow: 0 4px 16px rgba(34, 197, 94, 0.3);
+  }
+}
+
+// Custom Amount Input
+.custom-amount-container {
+  margin-bottom: 24px;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 4px;
+  transition: all 0.3s ease;
+  
+  &:focus-within {
+    border-color: #22c55e;
+    --box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+  }
+}
+
+.input-icon {
+  color: #64748b;
+  font-size: 20px;
+  margin-left: 16px;
+  margin-right: 12px;
+}
+
+.amount-input {
+  flex: 1;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 16px;
+  --padding-bottom: 16px;
+  --background: transparent;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #0f172a;
+  
+  &::placeholder {
+    color: #94a3b8;
+  }
+}
+
+.currency-symbol {
+  color: #64748b;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-right: 16px;
+  padding: 4px 8px;
+  background: #f1f5f9;
+  border-radius: 6px;
+}
+
+// Amount Validation
+.amount-validation {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.validation-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #64748b;
+  transition: all 0.3s ease;
+  
+  &.valid {
+    color: #22c55e;
+  }
+}
+
+.validation-icon {
+  font-size: 16px;
+  color: #64748b;
+  
+  &.valid {
+    color: #22c55e;
+  }
+}
+
+// Error Message
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ef4444;
+  font-size: 0.9rem;
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  
+  ion-icon {
+    font-size: 18px;
+  }
+}
+
+// Selected Amount Display
+.selected-amount-display {
+  margin-top: 20px;
+}
+
+.amount-card {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  border-radius: 20px;
+  padding: 24px;
+  text-align: center;
+  color: white;
+  box-shadow: 0 8px 24px rgba(34, 197, 94, 0.3);
+  animation: slideInUp 0.4s ease-out;
+}
+
+.amount-label {
+  font-size: 0.9rem;
+  opacity: 0.9;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.amount-value {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+}
+
+.amount-note {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  line-height: 1.4;
+}
+
+// Animation
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Next Button
+.next-button-container {
+  margin-top: 24px;
+}
+
+.next-btn {
+  --background: linear-gradient(135deg, #22c55e, #16a34a);
+  --color: white;
+  --border-radius: 16px;
+  --box-shadow: 0 8px 24px rgba(34, 197, 94, 0.3);
+  font-weight: 600;
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
+  height: 56px;
+  
+  ion-icon {
+    font-size: 20px;
+    margin-left: 8px;
+  }
+  
+  &:hover {
+    --box-shadow: 0 12px 28px rgba(34, 197, 94, 0.4);
+    transform: translateY(-2px);
+  }
+}
+
+.payment-methods-section {
+  margin-bottom: 32px;
+}
+
+.payment-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.payment-method {
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &.selected {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    border-color: transparent;
+
+    .method-name,
+    .method-description,
+    .method-arrow {
+      color: white;
+    }
+  }
+}
+
+.method-icon {
+  width: 48px;
+  height: 48px;
+  background: rgba(34, 197, 94, 0.1);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  ion-icon {
+    font-size: 24px;
+    color: #22c55e;
+  }
+}
+
+.method-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.method-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.method-description {
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.method-arrow {
+  color: #64748b;
+  font-size: 20px;
+}
+
+.payment-proof-box {
+  .section-title {
+    color: #0f172a;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 24px;
+    letter-spacing: -0.5px;
+  }
+}
+
+// Deposit Method Card
+.deposit-methods {
+  margin-bottom: 32px;
+}
+
+.deposit-method-card {
+  display: flex;
+  align-items: center;
+  padding: 20px;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 16px;
+  gap: 16px;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    border-color: #22c55e;
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.1);
+  }
+  
+  &.selected {
+    border-color: #22c55e;
+    background: #f0fdf4;
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.1);
+  }
+}
+
+.method-logo {
+  width: 48px;
+  height: 48px;
+  background: #22c55e;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.logo-text {
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.method-details {
+  flex: 1;
+}
+
+.method-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 8px 0;
+}
+
+.account-info {
+  .account-line {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin: 0;
+    line-height: 1.4;
+  }
+}
+
+.method-radio {
+  color: #64748b;
+  font-size: 24px;
+}
+
+// File Upload
+.file-upload-container {
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.file-upload-btn {
+  --border-radius: 12px;
+  --border-width: 2px;
+  --border-color: #22c55e;
+  --color: #22c55e;
+  --background: #ffffff;
+  font-weight: 600;
+  
+  ion-icon {
+    font-size: 18px;
+  }
+}
+
+.file-status {
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+// Instructions Section
+.instructions-section {
+  margin-bottom: 32px;
+}
+
+.instructions-title {
+  color: #0f172a;
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.instructions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.instruction-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.5;
+}
+
+.instruction-number {
+  color: #64748b;
+  font-weight: 600;
+  min-width: 20px;
+}
+
+.instruction-text-en {
+  color: #ef4444;
+  font-size: 0.95rem;
+}
+
+.instruction-text-ur {
+  color: #0f172a;
+  font-size: 0.95rem;
+  direction: rtl;
+  text-align: right;
+}
+
+.account-info {
+  padding: 20px;
+  margin-bottom: 24px;
+
+  .info-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    .account-title {
+      color: #64748b;
+      font-size: 0.9rem;
+      min-width: 120px;
+    }
+
+    .account-value {
+      color: #0f172a;
+      font-size: 0.9rem;
+      font-weight: 500;
+      flex: 1;
+    }
+
+    .copy-icon {
+      color: #64748b;
+      font-size: 20px;
+      margin-left: 8px;
+      cursor: pointer;
+      
+      &:hover {
+        color: #0f172a;
+      }
+    }
+  }
+}
+
+.instructions {
+  margin-bottom: 24px;
+  
+  .instruction-title {
+    color: #0f172a;
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+  }
+}
+
+.instructions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.en-instructions {
+  color: #64748b;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: #22c55e;
+    border-radius: 50%;
+  }
+}
+
+.upload-section {
+  margin-bottom: 24px;
+}
+
+.upload-title {
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: #0f172a;
+  margin-bottom: 16px;
+}
+
+.official-upload {
+  border: 2px dashed #22c55e;
+  border-radius: 18px;
+  background: #f8fafc;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 24px;
+  position: relative;
+  
+  &:hover {
+    border-color: #16a34a;
+    background: #e6f9ed;
+    transform: translateY(-2px);
+  }
+}
+
+.upload-icon-large {
+  color: #22c55e;
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.upload-placeholder {
+  color: #64748b;
+  font-size: 1rem;
+  text-align: center;
+  margin: 0;
+}
+
+.proof-preview {
+  max-width: 100%;
+  max-height: 300px;
+  border-radius: 12px;
+  object-fit: contain;
+}
+
+.remove-image {
+  --color: #ef4444;
+  font-size: 0.9rem;
+  margin-top: 12px;
+  
+  ion-icon {
+    margin-right: 4px;
+  }
+  
+  &:hover {
+    --color: #dc2626;
+  }
+}
+
+.submit-btn {
+  --background: linear-gradient(135deg, #22c55e, #16a34a);
+  --color: white;
+  --border-radius: 16px;
+  --box-shadow: 0 8px 24px rgba(34, 197, 94, 0.3);
+  font-weight: 600;
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
+  margin-top: 8px;
+  height: 56px;
+  
+  ion-icon {
+    font-size: 20px;
+    margin-right: 8px;
+  }
+  
+  &:hover {
+    --box-shadow: 0 12px 28px rgba(34, 197, 94, 0.4);
+    transform: translateY(-2px);
+  }
+  
+  &:disabled {
+    opacity: 0.7;
+  }
+}
+
+// Responsive Design
+@media (max-width: 480px) {
+  .header-section {
+    // padding: 50px 20px 24px;
+  }
+  
+  .main-content {
+    padding: 20px;
+  }
+  
+  .amount-input-container {
+    padding: 16px;
+  }
+  
+  .account-info {
+    padding: 16px;
+  }
+  
+  .official-upload {
+    min-height: 160px;
+    padding: 20px;
+  }
+  
+  .proof-preview {
+    max-height: 240px;
+  }
+}

@@ -1,0 +1,122 @@
+<ion-content [fullscreen]="true" class="add-payment-content">
+  <!-- Background Pattern -->
+  <div class="background-pattern"></div>
+  
+  <!-- Sports Elements -->
+  <div class="sports-elements">
+    <div class="sport-icon sport-1">🏆</div>
+    <div class="sport-icon sport-2">⚽</div>
+    <div class="sport-icon sport-3">🏀</div>
+    <div class="sport-icon sport-4">🎾</div>
+    <div class="sport-icon sport-5">🏈</div>
+    <div class="sport-icon sport-6">🏐</div>
+  </div>
+
+  <!-- Header Section -->
+  <div class="header-section">
+    <div class="header-content">
+      <ion-button fill="clear" class="back-btn" (click)="goBack()">
+        <ion-icon name="chevron-back-outline"></ion-icon>
+      </ion-button>
+      <h1 class="page-title">Add Method</h1>
+      <div class="spacer"></div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <form (ngSubmit)="savePaymentMethod()">
+      <!-- Card Type Selection -->
+      <div class="form-section">
+        <h2 class="section-title">Payment Type</h2>
+        <ion-segment [(ngModel)]="paymentMethod.type" name="type">
+          <ion-segment-button value="easypaisa">
+            <ion-label>EasyPaisa</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+      </div>
+
+      <!-- EasyPaisa Details -->
+      <div class="form-section">
+        <h2 class="section-title">EasyPaisa Details</h2>
+        <ion-item>
+          <ion-label position="stacked">Account Title</ion-label>
+          <ion-input type="text" [(ngModel)]="paymentMethod.accountTitle" name="accountTitle" placeholder="Enter account title"></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-label position="stacked">Mobile Number</ion-label>
+          <ion-input type="tel" [(ngModel)]="paymentMethod.mobileNumber" name="mobileNumber" placeholder="Enter mobile number" maxlength="11"></ion-input>
+        </ion-item>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="submit-section">
+        <ion-button 
+          expand="block" 
+          type="submit" 
+          [disabled]="!isFormValid() || isSaving"
+          [class.loading]="isSaving">
+          <ion-spinner *ngIf="isSaving" name="crescent" slot="start"></ion-spinner>
+          <ion-icon *ngIf="!isSaving" name="save-outline" slot="start"></ion-icon>
+          {{ isSaving ? 'Adding...' : 'Add Payment Method' }}
+        </ion-button>
+      </div>
+    </form>
+
+    <!-- Existing Payment Methods Section -->
+    <div class="existing-methods-section" *ngIf="paymentMethods.length > 0">
+      <h2 class="section-title">Manage Payment Methods</h2>
+      
+      <ion-list>
+        <ion-item *ngFor="let method of paymentMethods" class="payment-method-item" [class.loading]="method.isLoading">
+          <ion-avatar slot="start" class="payment-avatar">
+            <ion-icon name="card-outline"></ion-icon>
+          </ion-avatar>
+          
+          <ion-label class="payment-details">
+            <h3>{{ method.accountTitle }}</h3>
+            <p>{{ method.mobileNumber }}</p>
+            <p class="payment-type">{{ method.type | titlecase }}</p>
+          </ion-label>
+          
+          <div class="toggle-section">
+            <div class="toggle-container" (click)="!method.isLoading && togglePaymentMethod(method)">
+              <div class="toggle-track" [class.active]="method.isActive" [class.disabled]="method.isLoading">
+                <div class="toggle-thumb" [class.active]="method.isActive">
+                  <ion-spinner *ngIf="method.isLoading" name="crescent" class="toggle-spinner"></ion-spinner>
+                  <ion-icon 
+                    *ngIf="!method.isLoading"
+                    [name]="method.isActive ? 'checkmark' : 'close'" 
+                    class="toggle-icon">
+                  </ion-icon>
+                </div>
+              </div>
+              <span class="toggle-label" [class.active]="method.isActive" [class.disabled]="method.isLoading">
+                {{ method.isLoading ? 'Loading...' : (method.isActive ? 'Active' : 'Inactive') }}
+              </span>
+            </div>
+          </div>
+          
+          <ion-button 
+            fill="clear" 
+            color="danger" 
+            slot="end"
+            [disabled]="method.isLoading"
+            (click)="deletePaymentMethod(method)"
+            class="delete-btn">
+            <ion-spinner *ngIf="method.isLoading" name="crescent"></ion-spinner>
+            <ion-icon *ngIf="!method.isLoading" name="trash-outline"></ion-icon>
+          </ion-button>
+        </ion-item>
+      </ion-list>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="paymentMethods.length === 0">
+      <ion-icon name="card-outline" class="empty-icon"></ion-icon>
+      <h3>No Payment Methods</h3>
+      <p>Add your first payment method using the form above.</p>
+    </div>
+  </div>
+</ion-content>

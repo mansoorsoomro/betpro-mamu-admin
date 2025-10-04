@@ -1,0 +1,130 @@
+<ion-content [fullscreen]="true" class="betting-limits-content">
+  
+  <!-- Fixed Header -->
+  <div class="header-section">
+    <div class="header-content">
+      <ion-button 
+        fill="clear" 
+        class="back-btn"
+        (click)="goBack()">
+        <ion-icon name="arrow-back"></ion-icon>
+      </ion-button>
+      <h1 class="app-title">Betting Limits</h1>
+      <div class="spacer"></div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    
+    <!-- Stats Cards -->
+    <div class="stats-section">
+      <div class="stat-card">
+        <div class="stat-info">
+          <div class="stat-label">Daily Limit</div>
+          <div class="stat-value">{{ dailyLimit }}</div>
+        </div>
+        <ion-icon name="calendar" class="stat-icon"></ion-icon>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-info">
+          <div class="stat-label">Used Today</div>
+          <div class="stat-value">{{ usedToday }}</div>
+        </div>
+        <ion-icon name="wallet" class="stat-icon"></ion-icon>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-info">
+          <div class="stat-label">Remaining</div>
+          <div class="stat-value">{{ remainingLimit }}</div>
+        </div>
+        <ion-icon name="trending-up" class="stat-icon"></ion-icon>
+      </div>
+    </div>
+
+    <!-- Limits Section -->
+    <div class="limits-section">
+      <h2 class="section-title">Your Limits</h2>
+      
+      <div class="limits-list">
+        <div class="limit-card">
+          <div class="limit-header">
+            <span class="limit-title">Single Bet Limit</span>
+            <span class="limit-value">{{ singleBetLimit }}</span>
+          </div>
+          <div class="limit-description">
+            Maximum amount you can bet on a single event
+          </div>
+        </div>
+
+        <div class="limit-card">
+          <div class="limit-header">
+            <span class="limit-title">Weekly Limit</span>
+            <span class="limit-value">{{ weeklyLimit }}</span>
+          </div>
+          <div class="limit-description">
+            Maximum amount you can bet in a week
+          </div>
+        </div>
+
+        <div class="limit-card">
+          <div class="limit-header">
+            <span class="limit-title">Monthly Limit</span>
+            <span class="limit-value">{{ monthlyLimit }}</span>
+          </div>
+          <div class="limit-description">
+            Maximum amount you can bet in a month
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Usage History -->
+    <div class="history-section">
+      <h2 class="section-title">Recent Usage</h2>
+      
+      <div class="no-history" *ngIf="usageHistory.length === 0">
+        <ion-icon name="time-outline" class="no-history-icon"></ion-icon>
+        <p class="no-history-text">No Usage History</p>
+        <p class="no-history-subtitle">Your betting usage will appear here</p>
+      </div>
+
+      <div class="history-list" *ngIf="usageHistory.length > 0">
+        <div class="history-card" *ngFor="let usage of usageHistory">
+          <div class="history-header">
+            <span class="history-date">{{ formatDate(usage.date) }}</span>
+            <span class="history-amount">{{ usage.amount }}</span>
+          </div>
+          <div class="history-details">
+            <span class="history-type">{{ usage.type }}</span>
+            <span class="history-status" [style.background]="getStatusColor(usage.status)">
+              {{ usage.status }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Action Buttons -->
+  <div class="floating-buttons">
+    <ion-fab-button 
+      class="fab-share"
+      size="large"
+      (click)="onShare()"
+      data-label="Share">
+      <ion-icon name="share-social"></ion-icon>
+    </ion-fab-button>
+    
+    <ion-fab-button 
+      class="fab-help"
+      size="large"
+      (click)="onHelp()"
+      data-label="Support">
+      <ion-icon name="logo-whatsapp"></ion-icon>
+    </ion-fab-button> 
+  </div>
+
+</ion-content>

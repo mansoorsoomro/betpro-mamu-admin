@@ -1,0 +1,99 @@
+<ion-app>
+  <!-- Sidebar -->
+  <ion-menu side="start" contentId="main-content" class="sidebar-menu">
+    <ion-header class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-bg">
+          <div class="logo-sports">
+            <img src="assets/icon.png" alt="BatPro Logo" class="logo-icon">
+          </div>
+        </div>
+        <h2 class="logo-text">BatPro App</h2>
+      </div>
+    </ion-header>
+
+    <ion-content class="sidebar-content">
+      <!-- User Profile Section -->
+      <!-- <div class="user-profile-section">
+        <div class="user-avatar">
+          <ion-icon name="person"></ion-icon>
+        </div>
+        <div class="user-info">
+          <h3 class="user-name">{{ userName || 'User' }}</h3>
+          <div class="user-status" [ngClass]="userStatus">
+            <ion-icon [name]="getStatusIcon(userStatus)"></ion-icon>
+            <span>{{ userStatus | titlecase }}</span>
+          </div>
+        </div>
+      </div> -->
+
+      <!-- Navigation Menu -->
+      <ion-list class="sidebar-nav">
+        <ion-item 
+          class="nav-item" 
+          [class.active]="currentTab === 'dashboard'"
+          (click)="navigateToTab('dashboard')">
+          <ion-icon name="wallet" slot="start"></ion-icon>
+          <ion-label>Dashboard</ion-label>
+        </ion-item>
+
+        <ion-item 
+          class="nav-item" 
+          [class.active]="currentTab === 'bpro'"
+          (click)="navigateToTab('bpro')">
+          <ion-icon name="trophy" slot="start"></ion-icon>
+          <ion-label>BPro</ion-label>
+        </ion-item>
+
+        <ion-item 
+          class="nav-item" 
+          (click)="goToProfile()">
+          <ion-icon name="person-circle" slot="start"></ion-icon>
+          <ion-label>Profile</ion-label>
+        </ion-item>
+
+        <ion-item 
+          class="nav-item" 
+          (click)="onHelp()">
+          <ion-icon name="help-circle" slot="start"></ion-icon>
+          <ion-label>Support</ion-label>
+        </ion-item>
+
+        <ion-item 
+          class="nav-item" 
+          (click)="onShare()">
+          <ion-icon name="share-social" slot="start"></ion-icon>
+          <ion-label>Share App</ion-label>
+        </ion-item>
+      </ion-list>
+
+      <!-- Bottom Section -->
+      <div class="sidebar-bottom">
+        <ion-button 
+          fill="clear" 
+          class="logout-button"
+          (click)="logout()">
+          <ion-icon name="log-out-outline" slot="start"></ion-icon>
+          <ion-label>Logout</ion-label>
+        </ion-button>
+      </div>
+    </ion-content>
+  </ion-menu>
+
+  <!-- Main Content -->
+  <ion-router-outlet id="main-content"></ion-router-outlet>
+
+  <!-- Top Header -->
+  <ion-header class="main-header">
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-menu-button class="menu-button"></ion-menu-button>
+      </ion-buttons>
+      <ion-title class="header-title">
+        <span *ngIf="currentTab === 'dashboard'">Dashboard</span>
+        <span *ngIf="currentTab === 'bpro'">BPro</span>
+        <span *ngIf="currentTab === 'withdraw'">Withdraw</span>
+      </ion-title>
+    </ion-toolbar>
+  </ion-header>
+</ion-app>

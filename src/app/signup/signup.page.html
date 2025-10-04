@@ -1,0 +1,192 @@
+<ion-content [fullscreen]="true" class="signup-content">
+  <div class="signup-container">
+    
+    <!-- Sports Elements -->
+    <!-- <div class="sports-elements">
+      <div class="sport-icon sport-1">🏆</div>
+      <div class="sport-icon sport-2">⚽</div>
+      <div class="sport-icon sport-3">🏀</div>
+      <div class="sport-icon sport-4">🎾</div>
+      <div class="sport-icon sport-5">🏈</div>
+    </div> -->
+
+    <!-- Header Section -->
+    <div class="header-section">
+      <div class="logo-container">
+        <div class="logo-bg">
+          <div class="logo-sports">
+            <img src="assets/icon.png" alt="BatPro Logo" class="logo-icon">
+          </div>
+        </div>  
+      </div>
+      
+      <h1 class="welcome-title"></h1>
+      <p class="welcome-subtitle"></p>
+    </div>
+
+    <!-- Signup Form Card -->
+    <div class="form-card">
+      <div class="card-content">
+        <h1 class="form-title">Create New Account</h1>
+        
+        <!-- Social Login Options -->
+        <!-- <div class="social-login">
+          <div class="social-btn facebook">
+            <ion-icon name="logo-facebook"></ion-icon>
+          </div>
+          <div class="social-btn twitter">
+            <ion-icon name="logo-twitter"></ion-icon>
+          </div>
+          <div class="social-btn google">
+            <ion-icon name="logo-google"></ion-icon>
+          </div>
+        </div> -->
+        
+        <!-- <div class="separator">
+          <span>or use your email account</span>
+        </div> -->
+
+        <!-- Signup Form -->
+        <form (ngSubmit)="onSignup()" #signupForm="ngForm">
+          
+          <!-- First Name Input -->
+          <div class="input-group">
+            <label class="input-label">First Name</label>
+            <ion-input
+              type="text"
+              placeholder="First Name"
+              [(ngModel)]="signupData.firstName"
+              name="firstName"
+              class="form-input"
+              required>
+            </ion-input>
+          </div>
+
+          <!-- Last Name Input -->
+          <div class="input-group">
+            <label class="input-label">Last Name</label>
+            <ion-input
+              type="text"
+              placeholder="Last Name"
+              [(ngModel)]="signupData.lastName"
+              name="lastName"
+              class="form-input"
+              required>
+            </ion-input>
+          </div>
+
+          <!-- Email Input -->
+          <div class="input-group">
+            <label class="input-label">Email</label>
+            <ion-input
+              type="email"
+              placeholder="name@example.com"
+              [(ngModel)]="signupData.email"
+              name="email"
+              class="form-input"
+              required>
+            </ion-input>
+          </div>
+
+          <!-- WhatsApp Number Input -->
+          <div class="input-group">
+            <label class="input-label">WhatsApp Number</label>
+            <ion-input
+              type="tel"
+              placeholder="+1234567890"
+              [(ngModel)]="signupData.phone"
+              name="phone"
+              class="form-input"
+              required>
+            </ion-input>
+          </div>
+
+          <!-- Password Input -->
+          <div class="input-group">
+            <label class="input-label">Password</label>
+            <div class="password-input-container">
+              <ion-input
+                [type]="showPassword ? 'text' : 'password'"
+                placeholder="Password"
+                [(ngModel)]="signupData.password"
+                name="password"
+                class="form-input password-input"
+                required>
+              </ion-input>
+              <ion-button 
+                fill="clear" 
+                class="password-toggle-btn"
+                (click)="togglePasswordVisibility()">
+                <ion-icon 
+                  [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" 
+                  class="password-toggle-icon">
+                </ion-icon>
+              </ion-button>
+            </div>
+          </div>
+
+          <!-- Confirm Password Input -->
+          <div class="input-group">
+            <label class="input-label">Confirm Password</label>
+            <div class="password-input-container">
+              <ion-input
+                [type]="showConfirmPassword ? 'text' : 'password'"
+                placeholder="Confirm Password"
+                [(ngModel)]="signupData.confirmPassword"
+                name="confirmPassword"
+                class="form-input password-input"
+                (ionInput)="checkPasswordsMatch()"
+                required>
+              </ion-input>
+              <ion-button 
+                fill="clear" 
+                class="password-toggle-btn"
+                (click)="toggleConfirmPasswordVisibility()">
+                <ion-icon 
+                  [name]="showConfirmPassword ? 'eye-off-outline' : 'eye-outline'" 
+                  class="password-toggle-icon">
+                </ion-icon>
+              </ion-button>
+            </div>
+          </div>
+
+          <!-- Password Match Indicator -->
+          <div class="password-match-indicator" *ngIf="signupData.confirmPassword && !passwordsMatch">
+            <ion-text color="danger">
+              <small>Passwords do not match</small>
+            </ion-text>
+          </div>
+
+          <!-- Error Message -->
+          <div class="error-message" *ngIf="errorMessage">
+            <ion-text color="danger">
+              <p>{{ errorMessage }}</p>
+            </ion-text>
+          </div>
+
+          <!-- Signup Button -->
+          <ion-button 
+            expand="block" 
+            class="signup-btn"
+            type="submit"
+            [disabled]="isLoading">
+            <ion-spinner *ngIf="isLoading" name="crescent"></ion-spinner>
+            <span *ngIf="!isLoading">REGISTER</span>
+          </ion-button>
+
+        </form>
+
+        <!-- Login Link -->
+        <div class="login-link">
+          <span>Already have an account? </span>
+          <ion-button fill="clear" size="small" class="login-link-btn" (click)="goToLogin()">
+            Login here
+          </ion-button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Background Pattern -->
+    <div class="background-pattern"></div>
+  </div>
+</ion-content>

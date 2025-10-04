@@ -1,0 +1,36 @@
+<ion-content [fullscreen]="true" class="website-settings-content">
+  <!-- Header -->
+  <div class="header-section">
+    <div class="header-content">
+      <ion-button fill="clear" class="back-btn" (click)="goBack()">
+        <ion-icon name="arrow-back"></ion-icon>
+      </ion-button>
+      <h1 class="page-title">Share</h1>
+      <ion-button fill="clear" class="save-btn" (click)="saveSettings()">
+        <ion-icon name="save-outline"></ion-icon>
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- General Settings -->
+    <div class="settings-section">
+      <h2 class="section-title">General Settings</h2>
+      <div class="settings-card">
+        <ion-item>
+          <ion-label position="stacked">Share Name</ion-label>
+          <ion-input [(ngModel)]="settings.websiteName" placeholder="Enter website name"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">Share URL</ion-label>
+          <ion-input [(ngModel)]="settings.websiteUrl" placeholder="Enter website URL"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">Contact Email</ion-label>
+          <ion-input [(ngModel)]="settings.contactEmail" type="email" placeholder="Enter contact email"></ion-input>
+        </ion-item>
+      </div>
+    </div>
+  </div>
+</ion-content> 

@@ -1,0 +1,133 @@
+<ion-content [fullscreen]="true" class="card-info-content">
+  <!-- Header Section -->
+  <div class="header-section">
+    <div class="header-content">
+      <ion-button fill="clear" class="back-btn" (click)="goBack()">
+        <ion-icon name="chevron-back-outline"></ion-icon>
+      </ion-button>
+      <h1 class="page-title">Card Details</h1>
+      <ion-button fill="clear" class="edit-btn" (click)="toggleEditMode()">
+        <ion-icon [name]="isEditMode ? 'close' : 'pencil'"></ion-icon>
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content" *ngIf="card">
+    <!-- Card Preview Section -->
+    <div style="height: 185px;" class="card-preview-section">
+      <div style="height: 185px;" class="card-preview">
+        <div class="card-chip">
+          <ion-icon name="card"></ion-icon>
+        </div>
+        <div class="card-type">
+          <ion-icon [name]="card.type === 'credit' ? 'card' : 'wallet'"></ion-icon>
+          {{card.type}}
+        </div>
+        <div class="card-number">{{card.cardNumber}}</div>
+        <div class="card-holder">{{card.cardHolder}}</div>
+        <div class="card-expiry">Expires {{card.expiryDate}}</div>
+      </div>
+    </div>
+
+    <!-- Card Details Section -->
+    <div class="card-details-section">
+      <div class="section-title">Card Information</div>
+      <div class="details-card">
+        <div class="detail-item" *ngIf="isEditMode">
+          <ion-label position="stacked">Card Holder Name</ion-label>
+          <ion-input [(ngModel)]="editedCard.cardHolder" placeholder="Enter card holder name"></ion-input>
+        </div>
+        <div class="detail-item" *ngIf="isEditMode">
+          <ion-label position="stacked">Bank Name</ion-label>
+          <ion-input [(ngModel)]="editedCard.bankName" placeholder="Enter bank name"></ion-input>
+        </div>
+        <div class="detail-item" *ngIf="isEditMode">
+          <ion-label position="stacked">Account Number</ion-label>
+          <ion-input [(ngModel)]="editedCard.accountNumber" placeholder="Enter account number"></ion-input>
+        </div>
+        <div class="detail-item" *ngIf="!isEditMode">
+          <span class="detail-label">Card Holder</span>
+          <span class="detail-value">{{card.cardHolder}}</span>
+        </div>
+        <div class="detail-item" *ngIf="!isEditMode">
+          <span class="detail-label">Bank Name</span>
+          <span class="detail-value">{{card.bankName}}</span>
+        </div>
+        <div class="detail-item" *ngIf="!isEditMode">
+          <span class="detail-label">Account Number</span>
+          <span class="detail-value">{{card.accountNumber}}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Card Type</span>
+          <span class="detail-value">{{card.type | titlecase}}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Issue Date</span>
+          <span class="detail-value">{{card.issueDate}}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Expiry Date</span>
+          <span class="detail-value">{{card.expiryDate}}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="stats-section">
+      <div class="stat-card">
+        <div class="stat-label">Balance</div>
+        <div class="stat-value">{{card.balance}}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Status</div>
+        <div class="stat-value" [class.active]="card.status === 'active'">{{card.status | titlecase}}</div>
+      </div>
+    </div>
+
+    <!-- Transactions Section -->
+    <div class="transactions-section">
+      <div class="section-title">Recent Transactions</div>
+      <div class="transactions-list">
+        <div class="no-transactions" *ngIf="transactions.length === 0">
+          <ion-icon name="receipt-outline" class="no-transactions-icon"></ion-icon>
+          <p class="no-transactions-text">No Transactions Found</p>
+          <p class="no-transactions-subtitle">No recent transactions for this card</p>
+        </div>
+
+        <div class="transaction-item" *ngFor="let transaction of transactions">
+          <div class="transaction-icon" [class.credit]="transaction.type === 'credit'" [class.debit]="transaction.type === 'debit'">
+            <ion-icon [name]="transaction.type === 'credit' ? 'arrow-down' : 'arrow-up'"></ion-icon>
+          </div>
+          <div class="transaction-info">
+            <div class="transaction-description">{{transaction.description}}</div>
+            <div class="transaction-date">{{transaction.date}}</div>
+          </div>
+          <div class="transaction-amount" [class.credit]="transaction.type === 'credit'" [class.debit]="transaction.type === 'debit'">
+            {{transaction.type === 'credit' ? '+' : '-'}} {{transaction.amount}}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons" *ngIf="!isEditMode">
+      <ion-button expand="block" class="action-btn" [color]="card.status === 'active' ? 'danger' : 'success'" (click)="toggleCardStatus()">
+        <ion-icon [name]="card.status === 'active' ? 'close-circle' : 'checkmark-circle'" slot="start"></ion-icon>
+        {{card.status === 'active' ? 'Deactivate Card' : 'Activate Card'}}
+      </ion-button>
+    </div>
+
+    <!-- Edit Actions -->
+    <div class="edit-actions" *ngIf="isEditMode">
+      <ion-button expand="block" class="action-btn" color="success" (click)="saveChanges()">
+        <ion-icon name="save" slot="start"></ion-icon>
+        Save Changes
+      </ion-button>
+      <ion-button expand="block" class="action-btn" color="medium" (click)="cancelEdit()">
+        <ion-icon name="close" slot="start"></ion-icon>
+        Cancel
+      </ion-button>
+    </div>
+  </div>
+</ion-content> 

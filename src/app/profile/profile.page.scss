@@ -1,0 +1,366 @@
+.profile-content {
+  --background: #f8fafc;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+.profile-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+// Header Section with Gradient Background
+.header-section {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+  padding-top: 60px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.header-toolbar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 40px;
+  
+  .back-btn {
+    --color: white;
+    --background: transparent;
+    --padding-start: 0;
+    --padding-end: 16px;
+    margin-right: 16px;
+    
+    .back-icon {
+      font-size: 24px;
+      font-weight: 600;
+    }
+  }
+  
+  .header-title {
+    color: white;
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0;
+  }
+}
+
+// BP Logo Section
+.logo-section {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.logo-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.logo-bg {
+  width: 120px;
+  height: 120px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  position: relative;
+  overflow: hidden;
+}
+
+.logo-sports {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .trophy {
+    font-size: 2.5rem;
+    background: linear-gradient(45deg, #ec1f20, #ff4757);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .star {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    font-size: 1rem;
+    color: #ec1f20;
+    animation: twinkle 1.5s ease-in-out infinite;
+  }
+}
+
+// Contact Actions
+.contact-actions {
+  background: white;
+  margin: 0 20px;
+  margin-top: -20px;
+  border-radius: 20px 20px 0 0;
+  padding: 24px 20px 16px;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+  position: relative;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: space-around;
+  gap: 20px;
+}
+
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+
+.btn-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+  transition: all 0.3s ease;
+  
+  ion-icon {
+    font-size: 24px;
+    color: white;
+  }
+  
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.phone-btn {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.chat-btn {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.email-btn {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+// Contact Information Card
+.contact-info-card {
+  background: white;
+  margin: 0 20px;
+  padding: 20px;
+  flex: 1;
+  overflow-y: auto;
+  
+  .card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 24px 0;
+  }
+}
+
+.info-list {
+  .info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid #f1f5f9;
+    
+    &:last-child {
+      border-bottom: none;
+    }
+    
+    .info-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748b;
+      min-width: 140px;
+      
+      ion-icon {
+        font-size: 18px;
+        color: #667eea;
+      }
+      
+      span {
+        color: #4a5568;
+      }
+    }
+    
+    .info-value {
+      font-size: 14px;
+      color: #64748b;
+      text-align: right;
+      flex: 1;
+      
+      &.balance {
+        font-weight: 600;
+        color: #059669;
+        font-size: 16px;
+      }
+      
+      &.status {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: capitalize;
+        
+        &.pending {
+          background: #fef3c7;
+          color: #d97706;
+        }
+        
+        &.active {
+          background: #dcfce7;
+          color: #16a34a;
+        }
+      }
+    }
+  }
+}
+
+// Support Section
+.support-section {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #f1f5f9;
+  
+  .support-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0 0 16px 0;
+  }
+  
+  .support-info {
+    .support-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #f8fafc;
+      
+      &:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      
+      .support-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: #64748b;
+      }
+      
+      .support-value {
+        font-size: 13px;
+        color: #4a5568;
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+// Logout Section
+.logout-section {
+  background: white;
+  margin: 0 20px;
+  padding: 20px;
+  border-radius: 0 0 20px 20px;
+  
+  .logout-btn {
+    --background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    --color: white;
+    --border-radius: 16px;
+    --box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+    --padding-top: 16px;
+    --padding-bottom: 16px;
+    font-weight: 600;
+    font-size: 16px;
+    width: 100%;
+    margin: 0;
+    
+    &:active {
+      transform: scale(0.98);
+    }
+    
+    ion-icon {
+      margin-right: 8px;
+    }
+  }
+}
+
+// Animations
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.1);
+  }
+}
+
+// Responsive Design
+@media (max-width: 480px) {
+  .header-section {
+    padding: 16px;
+    padding-top: 15px;
+  }
+  
+  .logo-bg {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .logo-text {
+    font-size: 30px;
+  }
+  
+  .contact-actions,
+  .contact-info-card,
+  .logout-section {
+    margin: 0 16px;
+  }
+  
+  .btn-circle {
+    width: 48px;
+    height: 48px;
+    
+    ion-icon {
+      font-size: 20px;
+    }
+  }
+}

@@ -1,0 +1,93 @@
+<ion-content [fullscreen]="true" class="onboarding-content">
+  <div class="onboarding-container">
+    
+    <!-- Skip Button -->
+    <div class="skip-section">
+      <ion-button 
+        fill="clear" 
+        class="skip-btn"
+        (click)="skipOnboarding()">
+        Skip
+      </ion-button>
+    </div>
+
+    <!-- Slides Container -->
+    <div class="slides-wrapper">
+      <swiper-container 
+        #slides
+        [init]="false"
+        class="onboarding-slides">
+        
+        <swiper-slide *ngFor="let slide of onboardingSlides; let i = index" class="slide-content">
+          
+          <!-- Sports Elements -->
+          <div class="sports-elements">
+            <div class="sport-icon sport-1">🏆</div>
+            <div class="sport-icon sport-2">⚽</div>
+            <div class="sport-icon sport-3">🏀</div>
+            <div class="sport-icon sport-4">🎾</div>
+          </div>
+
+          <!-- Illustration Section -->
+          <div class="illustration-container">
+            <div class="illustration-bg">
+              <div class="main-illustration">{{ slide.illustration }}</div>
+              <div class="icon-overlay">
+                <ion-icon [name]="slide.icon" class="feature-icon"></ion-icon>
+              </div>
+            </div>
+          </div>
+
+          <!-- Content Section -->
+          <div class="content-section">
+            <h2 class="slide-title">{{ slide.title }}</h2>
+            <p class="slide-subtitle">{{ slide.subtitle }}</p>
+          </div>
+
+        </swiper-slide>
+      </swiper-container>
+    </div>
+
+    <!-- Bottom Section -->
+    <div class="bottom-section">
+      
+      <!-- Pagination Dots -->
+      <div class="pagination-dots">
+        <div 
+          *ngFor="let slide of onboardingSlides; let i = index"
+          class="dot"
+          [class.active]="i === currentSlide"
+          (click)="goToSlide(i)">
+        </div>
+      </div>
+
+      <!-- Navigation Buttons -->
+      <div class="navigation-section">
+        <ion-button 
+          *ngIf="currentSlide > 0"
+          fill="clear" 
+          class="prev-btn"
+          (click)="prevSlide()">
+          <ion-icon name="chevron-back" slot="start"></ion-icon>
+        </ion-button>
+        
+        <div class="spacer" *ngIf="currentSlide === 0"></div>
+        
+        <ion-button 
+          expand="block" 
+          shape="round" 
+          class="next-btn"
+          (click)="nextSlide()">
+          {{ isLastSlide ? 'Get Started' : 'Next' }}
+          <ion-icon 
+            [name]="isLastSlide ? 'trophy' : 'chevron-forward'" 
+            slot="end">
+          </ion-icon>
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Background Pattern -->
+    <div class="background-pattern"></div>
+  </div>
+</ion-content>

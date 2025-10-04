@@ -1,0 +1,53 @@
+<ion-content [fullscreen]="true" class="whatsapp-settings-content">
+  <!-- Background Pattern -->
+  <div class="background-pattern"></div>
+  
+  <!-- Sports Elements -->
+  <div class="sports-elements">
+    <div class="sport-icon sport-1">🏆</div>
+    <div class="sport-icon sport-2">⚽</div>
+    <div class="sport-icon sport-3">🏀</div>
+    <div class="sport-icon sport-4">🎾</div>
+    <div class="sport-icon sport-5">🏈</div>
+    <div class="sport-icon sport-6">🏐</div>
+  </div>
+
+  <!-- Header -->
+  <div class="header-section">
+    <div class="header-content">
+      <ion-button fill="clear" class="back-btn" (click)="goBack()">
+        <ion-icon name="arrow-back"></ion-icon>
+      </ion-button>
+      <h1 class="page-title">WhatsApp</h1>
+      <ion-button fill="clear" class="save-btn" (click)="saveSettings()">
+        <ion-icon name="save-outline"></ion-icon>
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- WhatsApp Business Settings -->
+    <div class="settings-section">
+      <h2 class="section-title">WhatsApp Business Settings</h2>
+      <div class="settings-card">
+        <ion-item>
+          <ion-label position="stacked">Business Phone Number</ion-label>
+          <ion-input [(ngModel)]="settings.phoneNumber" type="tel" placeholder="Enter WhatsApp business number"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">Business Name</ion-label>
+          <ion-input [(ngModel)]="settings.businessName" placeholder="Enter business name"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">Business Description</ion-label>
+          <ion-textarea
+            [(ngModel)]="settings.businessDescription"
+            placeholder="Enter business description"
+            rows="3">
+          </ion-textarea>
+        </ion-item>
+      </div>
+    </div>
+  </div>
+</ion-content> 

@@ -1,0 +1,127 @@
+<ion-content [fullscreen]="true" class="pending-users-content">
+  <!-- Background Pattern -->
+  <div class="background-pattern"></div>
+  
+  <!-- Sports Elements -->
+  <div class="sports-elements">
+    <div class="sport-icon sport-1">🏆</div>
+    <div class="sport-icon sport-2">⚽</div>
+    <div class="sport-icon sport-3">🏀</div>
+    <div class="sport-icon sport-4">🎾</div>
+    <div class="sport-icon sport-5">🏈</div>
+    <div class="sport-icon sport-6">🏐</div>
+  </div>
+
+  <!-- Header Section -->
+  <div class="header-section">
+    <div class="header-content">
+      <ion-button fill="clear" class="back-btn" (click)="goBack()">
+        <ion-icon name="chevron-back-outline"></ion-icon>
+      </ion-button>
+      <h1 class="page-title">Pending Users</h1>
+      <div class="spacer"></div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Search and Filter Section -->
+    <div class="search-filter-section">
+      <ion-searchbar
+        placeholder="Search users..."
+        (ionInput)="onSearch($event)"
+        animated
+        clearIcon="close-circle"
+        class="custom-searchbar">
+      </ion-searchbar>
+
+      <div class="filter-options">
+        <ion-button
+          [class.active]="activeFilter === 'all'"
+          class="filter-btn"
+          (click)="setFilter('all')">
+          All
+        </ion-button>
+        <ion-button
+          [class.active]="activeFilter === 'new'"
+          class="filter-btn"
+          (click)="setFilter('new')">
+          New
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Users List -->
+    <div class="users-list">
+      <div class="no-users" *ngIf="filteredUsers.length === 0">
+        <ion-icon name="people-outline" class="no-users-icon"></ion-icon>
+        <p class="no-users-text">{{noUsersMessageTitle}}</p>
+        <p class="no-users-subtitle">{{noUsersMessageSubtitle}}</p>
+      </div>
+
+      <div class="user-card" *ngFor="let user of filteredUsers" [class.expanded]="user.isExpanded">
+        <div class="card-main" (click)="toggleCard(user)">
+          <div class="user-info">
+            <div class="user-avatar">
+              <ion-icon name="person"></ion-icon>
+            </div>
+            <div class="user-details">
+              <div class="user-name">{{user.name}}</div>
+              <div class="user-contact">{{user.contact}}</div>
+              <div class="user-email" *ngIf="user.email">{{user.email}}</div>
+              <div class="user-registration-time" *ngIf="user.createdAt">
+                <ion-icon name="time-outline" class="time-icon"></ion-icon>
+                <span class="time-text">{{user.createdAt | timeAgo}}</span>
+              </div>
+            </div>
+          </div>
+          <div class="user-stats">
+            <div class="stat">
+              <span class="stat-label">Balance</span>
+              <span class="stat-value">{{user.balance}}</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Status</span>
+              <span class="stat-value" [ngClass]="{'verified': user.status === 'verified', 'pending': user.status === 'pending'}">
+                <ion-icon name="time-outline" *ngIf="user.status === 'pending'" class="status-icon"></ion-icon>
+                {{user.status}}
+              </span>
+            </div>
+            <div class="delete-action">
+              <ion-icon name="trash-outline" class="delete-icon" (click)="deleteUser(user, $event)"></ion-icon>
+            </div>
+          </div>
+          <ion-icon [name]="user.isExpanded ? 'chevron-up' : 'chevron-down'" class="card-arrow"></ion-icon>
+        </div>
+
+        <!-- Expanded Content -->
+        <div class="card-expanded" *ngIf="user.isExpanded">
+          <div class="credentials-form">
+            <ion-item class="custom-input-item">
+              <ion-label position="floating" class="input-label">BetPro Username</ion-label>
+              <ion-input [(ngModel)]="user.betproName" type="text" [readonly]="!user.isEditingCredentials" class="custom-input"></ion-input>
+              <div class="input-actions">
+                <ion-icon slot="end" name="copy-outline" (click)="copyToClipboard(user.betproName!)" class="action-icon copy-icon"></ion-icon>
+                <ion-icon *ngIf="!user.isEditingCredentials" slot="end" name="create-outline" (click)="toggleEdit(user)" class="action-icon edit-icon"></ion-icon>
+              </div>
+            </ion-item>
+
+            <ion-item class="custom-input-item">
+              <ion-label position="floating" class="input-label">BetPro Password</ion-label>
+              <ion-input [(ngModel)]="user.betproPassword" type="text" [readonly]="!user.isEditingCredentials" class="custom-input"></ion-input>
+              <div class="input-actions">
+                <ion-icon slot="end" name="copy-outline" (click)="copyToClipboard(user.betproPassword!)" class="action-icon copy-icon"></ion-icon>
+                <ion-icon *ngIf="!user.isEditingCredentials" slot="end" name="create-outline" (click)="toggleEdit(user)" class="action-icon edit-icon"></ion-icon>
+              </div>
+            </ion-item>
+
+            <ion-button class="save-button" expand="block" (click)="saveCredentials(user)" [disabled]="!user.betproName || !user.betproPassword || isSaving">
+              <ion-spinner name="crescent" *ngIf="isSaving" class="save-spinner"></ion-spinner>
+              <span *ngIf="!isSaving">Save Credentials</span>
+            </ion-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>

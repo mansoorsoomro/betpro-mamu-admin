@@ -1,0 +1,56 @@
+.search-bar {
+  margin-bottom: 16px;
+}
+
+.status-segment {
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+}
+
+.transaction-item {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.transaction-item ion-grid {
+  padding: 16px;
+}
+
+.transaction-item h2 {
+  margin: 0;
+  font-size: 1.1em;
+  font-weight: 600;
+}
+
+.transaction-item p {
+  margin: 4px 0;
+  color: var(--ion-color-medium);
+  font-size: 0.9em;
+}
+
+.no-results {
+  text-align: center;
+  padding: 32px;
+  color: var(--ion-color-medium);
+}
+
+ion-badge {
+  margin-left: 8px;
+}
+
+ion-button[fill="clear"] {
+  --padding-start: 0;
+  --padding-end: 0;
+  margin: 0;
+  height: 24px;
+} 

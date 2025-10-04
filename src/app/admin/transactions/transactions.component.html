@@ -1,0 +1,240 @@
+<ion-content [fullscreen]="true" class="transactions-content">
+  <!-- Background Pattern -->
+  <div class="background-pattern"></div>
+  
+  <!-- Sports Elements -->
+  <div class="sports-elements">
+    <div class="sport-icon sport-1">🏆</div>
+    <div class="sport-icon sport-2">⚽</div>
+    <div class="sport-icon sport-3">🏀</div>
+    <div class="sport-icon sport-4">🎾</div>
+    <div class="sport-icon sport-5">🏈</div>
+    <div class="sport-icon sport-6">🏐</div>
+  </div>
+
+  <!-- Header Section -->
+  <div class="header-section">
+    <div class="header-content">
+      <ion-button fill="clear" class="back-btn" (click)="goBack()">
+        <ion-icon name="chevron-back-outline"></ion-icon>
+      </ion-button>
+      <h1 class="page-title">Pending Transactions</h1>
+      <ion-button fill="clear" class="toggle-btn" (click)="toggleShowAll()">
+        <ion-icon name="time-outline"></ion-icon>
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Search and Filter Section -->
+    <div class="search-filter-section">
+      <ion-searchbar
+        placeholder="Search transactions..."
+        (ionInput)="onSearch($event)"
+        animated
+        clearIcon="close-circle"
+        class="custom-searchbar">
+      </ion-searchbar>
+
+      <div class="filter-options">
+        <ion-button
+          [class.active]="selectedFilter === 'deposit'"
+          class="filter-btn"
+          (click)="applyFilter('deposit')">
+          DEPOSITS
+        </ion-button>
+        <ion-button
+          [class.active]="selectedFilter === 'withdrawal'"
+          class="filter-btn"
+          (click)="applyFilter('withdrawal')">
+          WITHDRAWALS
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Transactions List -->
+    <div class="transactions-list">
+      <div *ngIf="isLoading" class="loading-state">
+        <ion-spinner name="crescent" class="loading-spinner"></ion-spinner>
+        <p class="loading-text">Loading transactions...</p>
+      </div>
+      
+      <!-- Credit Transactions Section -->
+      <div *ngIf="!isLoading && filteredCreditTransactions.length > 0" class="transaction-section">
+        <ion-card style="margin: 0;margin-bottom: 15px;" *ngFor="let transaction of filteredCreditTransactions" class="transaction-card" (click)="openTransactionDetails(transaction)">
+          <ion-card-content>
+            <div class="transaction-header">
+              <div class="transaction-type" [class]="transaction.type">
+                <ion-icon [name]="getTransactionIcon(transaction.type)"></ion-icon>
+                <span>{{ transaction.type | titlecase }}</span>
+              </div>
+              <div class="transaction-status" [class]="transaction.status">
+                {{ transaction.status | titlecase }}
+              </div>
+            </div>
+
+            <div class="transaction-details">
+              <div style="flex-direction: row; justify-content: center;" class="user-info" *ngIf="transaction.type === 'deposit'">
+                <ion-icon name="person-circle-outline"></ion-icon>
+                <span>{{ transaction.firstName }} {{ transaction.lastName }}</span>
+              </div>
+              
+              <div class="amount credit-amount">
+                + {{ transaction.amount }}
+              </div>
+            </div>
+
+            <div class="transaction-footer">
+              <div class="footer-left">
+                <div class="date-reference-group">
+                  <div class="date">
+                    <ion-icon name="calendar-outline"></ion-icon>
+                    <span>
+                      {{ (transaction.createdAt && transaction.createdAt.seconds != null) ? (transaction.createdAt.seconds * 1000 | date:'medium') : (transaction.date | date:'medium') }}
+                    </span>
+                    <span class="time-ago">
+                      ({{ (transaction.createdAt && transaction.createdAt.seconds != null) ? (transaction.createdAt.seconds * 1000 | timeAgo) : (transaction.date | timeAgo) }})
+                    </span>
+                  </div>
+                  <div class="reference" *ngIf="transaction.referenceId">
+                    <ion-icon name="document-text-outline"></ion-icon>
+                    <span>{{ transaction.referenceId }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons for Pending Transactions -->
+            <div class="action-buttons" *ngIf="transaction.status === 'pending'">
+              <ion-button fill="solid" class="approve-btn" (click)="updateTransactionStatus(transaction, 'completed'); $event.stopPropagation()">
+                <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+                Approve
+              </ion-button>
+              <ion-button fill="solid" class="reject-btn" (click)="updateTransactionStatus(transaction, 'rejected'); $event.stopPropagation()">
+                <ion-icon slot="start" name="close-circle-outline"></ion-icon>
+                Reject
+              </ion-button>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <!-- Withdrawal Transactions Section -->
+      <div *ngIf="!isLoading && filteredWithdrawalTransactions.length > 0" class="transaction-section">
+        <ion-card style="margin: 0;margin-bottom: 15px;" *ngFor="let transaction of filteredWithdrawalTransactions" class="transaction-card" (click)="toggleTransactionExpansion(transaction.id)">
+          <ion-card-content>
+            <div class="transaction-header">
+              <div class="transaction-type" [class]="transaction.type">
+                <ion-icon [name]="getTransactionIcon(transaction.type)"></ion-icon>
+                <span>{{ transaction.type | titlecase }}</span>
+              </div>
+              <div class="transaction-status" [class]="transaction.status">
+                {{ transaction.status | titlecase }}
+              </div>
+            </div>
+
+            <div class="transaction-details">
+              <div style="flex-direction: row; justify-content: center;" class="user-info">
+                <ion-icon name="person-circle-outline"></ion-icon>
+                <span>{{ transaction.firstName }} {{ transaction.lastName }}</span>
+              </div>
+              
+              <div class="amount withdrawal-amount">
+                - {{ transaction.amount }}
+              </div>
+            </div>
+
+            <!-- Expandable Details Section -->
+            <div class="expandable-details" *ngIf="isTransactionExpanded(transaction.id)">
+              <!-- Account Info for Withdrawal -->
+              <div class="account-info">
+                <div class="user-line">
+                  <ion-icon name="person-circle-outline"></ion-icon>
+                  <span>Name: {{ transaction.firstName }} {{ transaction.lastName }}</span>
+                </div>
+                <div class="account-title-line" *ngIf="transaction.senderName">
+                  <ion-icon name="card-outline"></ion-icon>
+                  <span>Account Name: {{ transaction.senderName }}</span>
+                </div>
+                <div class="account-title-line" *ngIf="transaction.bank">
+                  <ion-icon name="business-outline"></ion-icon>
+                  <span>Bank: {{ transaction.bank }}</span>
+                </div>
+                <div class="account-number-line" *ngIf="transaction.accountNumber">
+                  <ion-icon name="key-outline"></ion-icon>
+                  <span>Account Number: {{ transaction.accountNumber }}</span>
+                  <ion-button fill="clear" size="small" class="copy-btn" (click)="copyToClipboard(transaction.accountNumber); $event.stopPropagation()">
+                    <ion-icon name="copy-outline"></ion-icon>
+                  </ion-button>
+                </div>
+                <!-- BetPro Credentials for Withdrawal -->
+                <div class="betpro-credentials" *ngIf="transaction.BetProName || transaction.BetProPassword">
+                  <div class="betpro-username" *ngIf="transaction.BetProName">
+                    <ion-icon name="person-outline"></ion-icon>
+                    <span>BetPro Username: {{ transaction.BetProName }}</span>
+                    <ion-button fill="clear" size="small" class="copy-btn" (click)="copyToClipboard(transaction.BetProName); $event.stopPropagation()">
+                      <ion-icon name="copy-outline"></ion-icon>
+                    </ion-button>
+                  </div>
+                  <div class="betpro-password" *ngIf="transaction.BetProPassword">
+                    <ion-icon name="lock-closed-outline"></ion-icon>
+                    <span>BetPro Password: {{ transaction.BetProPassword }}</span>
+                    <ion-button fill="clear" size="small" class="copy-btn" (click)="copyToClipboard(transaction.BetProPassword); $event.stopPropagation()">
+                      <ion-icon name="copy-outline"></ion-icon>
+                    </ion-button>
+                  </div>
+                </div>
+                <!-- History Button -->
+                <div style="display: flex; justify-content: center; margin-top: 20px;">
+                  <ion-button shape="round" class="history-btn" (click)="openTransactionDetails(transaction); $event.stopPropagation()">
+                    <ion-icon slot="start" name="time-outline"></ion-icon>
+                    History
+                  </ion-button>
+                </div>
+              </div>
+            </div>
+
+            <div class="transaction-footer">
+              <div class="footer-left">
+                <div class="date-reference-group">
+                  <div class="date">
+                    <ion-icon name="calendar-outline"></ion-icon>
+                    <span>
+                      {{ (transaction.createdAt && transaction.createdAt.seconds != null) ? (transaction.createdAt.seconds * 1000 | date:'medium') : (transaction.date | date:'medium') }}
+                    </span>
+                    <span class="time-ago">
+                      ({{ (transaction.createdAt && transaction.createdAt.seconds != null) ? (transaction.createdAt.seconds * 1000 | timeAgo) : (transaction.date | timeAgo) }})
+                    </span>
+                  </div>
+                  <div class="reference" *ngIf="transaction.referenceId">
+                    <ion-icon name="document-text-outline"></ion-icon>
+                    <span>{{ transaction.referenceId }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons for Pending Transactions -->
+            <div class="action-buttons" *ngIf="transaction.status === 'pending'">
+              <ion-button fill="solid" class="approve-btn" (click)="updateTransactionStatus(transaction, 'completed'); $event.stopPropagation()">
+                <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+                Approve
+              </ion-button>
+              <ion-button fill="solid" class="reject-btn" (click)="updateTransactionStatus(transaction, 'rejected'); $event.stopPropagation()">
+                <ion-icon slot="start" name="close-circle-outline"></ion-icon>
+                Reject
+              </ion-button>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <div *ngIf="!isLoading && filteredCreditTransactions.length === 0 && filteredWithdrawalTransactions.length === 0" class="no-transactions">
+        <ion-icon name="receipt-outline" class="no-transactions-icon"></ion-icon>
+        <h3>No Transactions Found</h3>
+        <p>Try adjusting your search or filters</p>
+      </div>
+    </div>
+  </div>
+</ion-content>
