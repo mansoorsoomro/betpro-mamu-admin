@@ -1,0 +1,136 @@
+<ion-content>
+  <div class="performance-dashboard">
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Performance Dashboard</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="refreshMetrics()" fill="clear">
+            <ion-icon name="refresh"></ion-icon>
+          </ion-button>
+          <ion-button (click)="resetMetrics()" fill="clear" color="warning">
+            <ion-icon name="trash"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <div class="dashboard-content">
+      <!-- Network Status Card -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon [name]="getStatusIcon()" [color]="getStatusColor()"></ion-icon>
+            Network Status
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="status-row">
+            <span class="label">Connection:</span>
+            <ion-chip [color]="isOnline ? 'success' : 'danger'">
+              <ion-icon [name]="isOnline ? 'wifi' : 'wifi-off'"></ion-icon>
+              <ion-label>{{ isOnline ? 'Online' : 'Offline' }}</ion-label>
+            </ion-chip>
+          </div>
+          <div class="status-row">
+            <span class="label">Quality:</span>
+            <ion-chip [color]="getStatusColor()">
+              <ion-label>{{ networkQuality | titlecase }}</ion-label>
+            </ion-chip>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Performance Metrics Card -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="speedometer"></ion-icon>
+            Performance Metrics
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="metrics-grid">
+            <div class="metric-item">
+              <div class="metric-value">{{ totalRequests }}</div>
+              <div class="metric-label">Total Requests</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-value">{{ failedRequests }}</div>
+              <div class="metric-label">Failed Requests</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-value">{{ successRate }}</div>
+              <div class="metric-label">Success Rate</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-value">{{ averageResponseTime | number:'1.0-0' }}ms</div>
+              <div class="metric-label">Avg Response Time</div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- System Resources Card -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="hardware-chip"></ion-icon>
+            System Resources
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="resource-row">
+            <span class="label">Cache Size:</span>
+            <span class="value">{{ cacheSize }} items</span>
+          </div>
+          <div class="resource-row">
+            <span class="label">Memory Usage:</span>
+            <span class="value">{{ formatMemoryUsage(memoryUsage) }}</span>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Performance Tips Card -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="bulb"></ion-icon>
+            Performance Tips
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-list>
+            <ion-item>
+              <ion-icon name="checkmark-circle" color="success" slot="start"></ion-icon>
+              <ion-label>
+                <h3>Optimized Queries</h3>
+                <p>Using smaller limits and caching for faster responses</p>
+              </ion-label>
+            </ion-item>
+            <ion-item>
+              <ion-icon name="checkmark-circle" color="success" slot="start"></ion-icon>
+              <ion-label>
+                <h3>Background Loading</h3>
+                <p>Non-critical data loads in background to avoid blocking UI</p>
+              </ion-label>
+            </ion-item>
+            <ion-item>
+              <ion-icon name="checkmark-circle" color="success" slot="start"></ion-icon>
+              <ion-label>
+                <h3>Smart Caching</h3>
+                <p>2-minute cache duration for faster subsequent loads</p>
+              </ion-label>
+            </ion-item>
+            <ion-item>
+              <ion-icon name="checkmark-circle" color="success" slot="start"></ion-icon>
+              <ion-label>
+                <h3>Error Handling</h3>
+                <p>Retry mechanisms and fallback values for reliability</p>
+              </ion-label>
+            </ion-item>
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+</ion-content>

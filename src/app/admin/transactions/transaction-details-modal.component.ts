@@ -3,6 +3,7 @@ import { IonicModule, ModalController, ToastController } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { getFirestore } from 'firebase/firestore';
+import { OptimizedImageService } from '../../services/optimized-image.service';
 
 interface TransactionHistory {
   type: 'deposit' | 'withdrawal';
@@ -41,7 +42,7 @@ interface TransactionHistory {
         <div class="detail-section" *ngIf="transaction.proofImageUrl">
           <h3>Proof Image</h3>
           <div class="proof-image-container" (click)="viewProofImage()">
-            <img [src]="transaction.proofImageUrl" alt="Transaction Proof" class="proof-image">
+            <img [src]="optimizedImageUrl" alt="Transaction Proof" class="proof-image" loading="lazy">
             <div class="image-overlay">
               <ion-icon name="expand-outline"></ion-icon>
               <span>Click to view full image</span>
@@ -421,16 +422,23 @@ export class TransactionDetailsModalComponent implements OnInit {
   totalWithdrawals: number = 0;
   netBalance: number = 0;
   userDetails: any = null; // New property to store fetched user details
+  optimizedImageUrl: string = '';
 
   constructor(
     private modalCtrl: ModalController,
-    private toastCtrl: ToastController
+    private toastCtrl: ToastController,
+    private optimizedImageService: OptimizedImageService
   ) {}
 
   async ngOnInit() {
     console.log('Transaction Details Modal - Transaction object:', this.transaction);
     console.log('Transaction Details Modal - proofImageUrl:', this.transaction?.proofImageUrl);
     console.log('Transaction Details Modal - All transaction fields:', Object.keys(this.transaction || {}));
+    
+    // Load optimized image URL
+    if (this.transaction?.proofImageUrl) {
+      this.optimizedImageUrl = await this.optimizedImageService.getMediumQualityUrl(this.transaction.proofImageUrl);
+    }
     
     await this.loadUserDetails(); // Fetch user details on init
     await this.loadTransactionHistory();

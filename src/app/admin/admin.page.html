@@ -21,14 +21,25 @@
         </div>
       </div>
       <h1 class="app-title">Admin</h1>
-      <ion-button 
-        fill="clear" 
-        class="profile-btn"
-        (click)="navigateTo('admin-profile')">
-        <div class="profile-avatar">
-          <ion-icon name="person"></ion-icon>
+      <div class="header-actions">
+        <!-- Network Status Indicator -->
+        <div class="network-status" (click)="refreshNetworkStatus()">
+          <ion-icon 
+            [name]="getNetworkSpeedIcon()" 
+            [color]="getNetworkSpeedColor()"
+            class="network-icon">
+          </ion-icon>
+          <span class="network-text">{{ getNetworkStatusText() }}</span>
         </div>
-      </ion-button>
+        <ion-button 
+          fill="clear" 
+          class="profile-btn"
+          (click)="navigateTo('admin-profile')">
+          <div class="profile-avatar">
+            <ion-icon name="person"></ion-icon>
+          </div>
+        </ion-button>
+      </div>
     </div>
   </div>
   
@@ -45,6 +56,9 @@
           <ion-spinner *ngIf="isLoadingTransactions" name="dots" class="small-spinner"></ion-spinner>
           <span *ngIf="!isLoadingTransactions">{{transactionsCount}}</span>
         </div>
+        <ion-button *ngIf="!isLoadingTransactions" fill="clear" size="small" (click)="refreshCounts($event)">
+          <ion-icon name="refresh"></ion-icon>
+        </ion-button>
       </div>
       <div class="stat-card" (click)="navigateTo('pending-users')">
         <div class="card-icon">
@@ -103,6 +117,7 @@
         Add Payment Method
       </ion-button>
     </div>
+
   </div>
 
 </ion-content>

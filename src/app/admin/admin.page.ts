@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { IonicModule, ModalController, Platform, AlertController } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -7,31 +7,21 @@ import { Browser } from '@capacitor/browser';
 import { Toast } from '@capacitor/toast';
 import { EditInfoModalComponent } from './edit-info-modal/edit-info-modal.component';
 import { ImageViewerComponent } from './image-viewer/image-viewer.component';
-import { initializeApp } from 'firebase/app';
-import { getFirestore, collection, query, where, getDocs, onSnapshot, doc, setDoc, getDoc, updateDoc } from 'firebase/firestore';
 import { FirebaseModule } from '../firebase.module';
 import { Subscription } from 'rxjs';
+import { PerformanceService } from '../services/performance.service';
+import { OptimizedFirebaseService } from '../services/optimized-firebase.service';
+import { NetworkMonitorService, NetworkStatus } from '../services/network-monitor.service';
 
-const firebaseConfig = {
-  apiKey: "AIzaSyAjCPVBgKKnPmeHwRmfhv4Eyyc8KRenHBk",
-  authDomain: "betpro2-c5be0.firebaseapp.com",
-  projectId: "betpro2-c5be0",
-  storageBucket: "betpro2-c5be0.firebasestorage.app",
-  messagingSenderId: "540912114924",
-  appId: "1:540912114924:web:b37e1a52bc288d7fad99c9",
-  measurementId: "G-W2Z5RM7GCK"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+// Firebase configuration moved to OptimizedFirebaseService
 
 @Component({
   selector: 'app-admin',
   templateUrl: './admin.page.html',
   styleUrls: ['./admin.page.scss'],
   standalone: true,
-  imports: [IonicModule, CommonModule, FirebaseModule]
+  imports: [IonicModule, CommonModule, FirebaseModule],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AdminPage implements OnInit, OnDestroy {
   transactionsCount: number = 0;
@@ -49,22 +39,41 @@ export class AdminPage implements OnInit, OnDestroy {
   isLoadingPendingUsers = true;
   isLoadingTotalUsers = true;
   isLoadingInfo = true;
+  networkStatus: NetworkStatus = {
+    isOnline: true,
+    speed: 'unknown',
+    latency: 0,
+    lastChecked: new Date()
+  };
   private adminInfoUnsubscribe: (() => void) | null = null;
+  private adminAllowUnsubscribe: (() => void) | null = null;
   private backButtonSubscription: Subscription | undefined;
+  private networkSubscription: Subscription | undefined;
 
   constructor(
     private router: Router,
     private modalCtrl: ModalController,
     private platform: Platform,
-    private alertController: AlertController
+    private alertController: AlertController,
+    private performanceService: PerformanceService,
+    private optimizedFirebaseService: OptimizedFirebaseService,
+    private networkMonitorService: NetworkMonitorService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
-    this.loadStatistics();
+    // First check admin allow status before loading anything
+    this.checkAdminAllowStatus();
+    // Load critical data first with retry mechanism
+    this.loadSimpleCounts();
     this.subscribeToInfoFromFirebase();
     this.loadUserCounts();
     // Setup back button handler
     this.setupBackButtonHandler();
+    // Start network monitoring
+    this.startNetworkMonitoring();
+    // Subscribe to admin allow status changes
+    this.subscribeToAdminAllowStatus();
   }
 
   ngOnDestroy() {
@@ -72,32 +81,29 @@ export class AdminPage implements OnInit, OnDestroy {
       this.adminInfoUnsubscribe();
       this.adminInfoUnsubscribe = null;
     }
+    if (this.adminAllowUnsubscribe) {
+      this.adminAllowUnsubscribe();
+      this.adminAllowUnsubscribe = null;
+    }
     // Clean up back button subscription
     if (this.backButtonSubscription) {
       this.backButtonSubscription.unsubscribe();
     }
+    // Clean up network monitoring
+    if (this.networkSubscription) {
+      this.networkSubscription.unsubscribe();
+    }
+    this.networkMonitorService.destroy();
   }
 
   subscribeToInfoFromFirebase() {
     this.isLoadingInfo = true;
-    const infoDocRef = doc(db, 'adminInfo', 'textInfo');
-    this.adminInfoUnsubscribe = onSnapshot(infoDocRef, async (infoDoc) => {
-      if (infoDoc.exists()) {
-        const data = infoDoc.data();
-        this.downloadInfo = data['downloadInfo'] || '';
-        this.contactInfo = data['contactInfo'] || '';
-        this.timeInfo = data['timeInfo'] || '';
-      } else {
-        // If document doesn't exist, create it with default values
-        await setDoc(infoDocRef, {
-          downloadInfo: this.downloadInfo,
-          contactInfo: this.contactInfo,
-          timeInfo: this.timeInfo
-        });
-      }
-      this.isLoadingInfo = false;
-    }, (error) => {
-      console.error('Error loading info from Firebase:', error);
+    
+    // Use optimized service for better performance
+    this.adminInfoUnsubscribe = this.optimizedFirebaseService.subscribeToAdminInfo((data) => {
+      this.downloadInfo = data.downloadInfo;
+      this.contactInfo = data.contactInfo;
+      this.timeInfo = data.timeInfo;
       this.isLoadingInfo = false;
     });
   }
@@ -127,8 +133,8 @@ export class AdminPage implements OnInit, OnDestroy {
           this.contactInfo = data.text;
         }
 
-        // Update Firebase
-        await updateDoc(doc(db, 'adminInfo', 'textInfo'), {
+        // Update Firebase using optimized service
+        await this.optimizedFirebaseService.updateAdminInfo({
           downloadInfo: this.downloadInfo,
           contactInfo: this.contactInfo,
           timeInfo: this.timeInfo
@@ -153,88 +159,44 @@ export class AdminPage implements OnInit, OnDestroy {
 
   async loadStatistics() {
     try {
-      // First get all users
-      const usersSnapshot = await getDocs(collection(db, 'users'));
+      console.log('Starting to load statistics...');
       
-      // For each user, set up real-time listeners for transactions
-      for (const userDoc of usersSnapshot.docs) {
-        const userData = userDoc.data();
-        const userEmail = userData['email'];
+      // Load user counts first (most critical data)
+      const userCounts = await this.optimizedFirebaseService.getUserCounts();
+      console.log('User counts loaded:', userCounts);
+      
+      this.pendingUsersCount = userCounts.pendingUsers;
+      this.totalUsersCount = userCounts.totalUsers;
+      this.users = userCounts.users;
+      this.isLoadingPendingUsers = false;
+      this.isLoadingTotalUsers = false;
+      
+      console.log('Updated UI - Pending Users:', this.pendingUsersCount, 'Total Users:', this.totalUsersCount);
+      
+      // Force UI update
+      this.cdr.detectChanges();
 
-        if (userEmail) {
-          // Set up real-time listener for deposit transactions
-          const depositPath = `deposittransactions/${userEmail}/transactions`;
-          onSnapshot(collection(db, depositPath), (depositSnapshot) => {
-            const depositTransactions = depositSnapshot.docs.map(doc => {
-              const data = doc.data();
-              return {
-                id: doc.id,
-                ...data,
-                type: 'deposit',
-                userEmail: userEmail,
-                firstName: userData['firstName'] || '',
-                lastName: userData['lastName'] || '',
-                date: data['date']?.toDate() || new Date()
-              };
-            });
-
-            // Update deposit transactions
-            this.creditTransactions = [
-              ...this.creditTransactions.filter(t => t.userEmail !== userEmail),
-              ...depositTransactions
-            ];
-            this.updateTransactionCounts();
-          });
-
-          // Set up real-time listener for withdrawal transactions
-          const withdrawalPath = `credittransactions/${userEmail}/transactions`;
-          onSnapshot(collection(db, withdrawalPath), (withdrawalSnapshot) => {
-            const withdrawalTransactions = withdrawalSnapshot.docs.map(doc => {
-              const data = doc.data();
-              return {
-                id: doc.id,
-                ...data,
-                type: 'withdrawal',
-                userEmail: userEmail,
-                firstName: userData['firstName'] || '',
-                lastName: userData['lastName'] || '',
-                date: data['date']?.toDate() || new Date()
-              };
-            });
-
-            // Update withdrawal transactions
-            this.withdrawalTransactions = [
-              ...this.withdrawalTransactions.filter(t => t.userEmail !== userEmail),
-              ...withdrawalTransactions
-            ];
-            this.updateTransactionCounts();
-          });
+      // Load transaction counts in background to avoid blocking UI
+      setTimeout(async () => {
+        try {
+          console.log('Loading transaction counts...');
+          const transactionCounts = await this.optimizedFirebaseService.getTransactionCounts();
+          console.log('Transaction counts loaded:', transactionCounts);
+          
+          this.transactionsCount = transactionCounts.totalTransactions;
+          this.creditTransactionsCount = transactionCounts.creditTransactions;
+          this.withdrawalTransactionsCount = transactionCounts.withdrawalTransactions;
+          this.isLoadingTransactions = false;
+          
+          console.log('Updated UI - Transactions:', this.transactionsCount);
+          
+          // Force UI update
+          this.cdr.detectChanges();
+        } catch (error) {
+          console.error('Error loading transaction counts:', error);
+          this.isLoadingTransactions = false;
         }
-      }
-
-      // Listen for pending users count
-      const pendingUsersQuery = query(collection(db, 'users'), where('status', '==', 'pending'));
-      onSnapshot(pendingUsersQuery, (snapshot) => {
-        this.pendingUsersCount = snapshot.size;
-        this.isLoadingPendingUsers = false;
-      });
-
-      // Listen for total users count and fetch all users
-      const totalUsersQuery = query(collection(db, 'users'));
-      onSnapshot(totalUsersQuery, (snapshot) => {
-        // Filter out pending users from the total count
-        const nonPendingUsers = snapshot.docs.filter(doc => {
-          const userData = doc.data();
-          return userData['status'] !== 'pending';
-        });
-        
-        this.totalUsersCount = nonPendingUsers.length;
-        this.users = nonPendingUsers.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        }));
-        this.isLoadingTotalUsers = false;
-      });
+      }, 100);
 
     } catch (error) {
       console.error('Error loading statistics:', error);
@@ -244,31 +206,114 @@ export class AdminPage implements OnInit, OnDestroy {
     }
   }
 
-  private updateTransactionCounts() {
-    // Count pending transactions from both credit and deposit transactions
-    const pendingCreditTransactions = this.creditTransactions.filter(t => t.status === 'pending');
-    const pendingWithdrawalTransactions = this.withdrawalTransactions.filter(t => t.status === 'pending');
-    
-    this.creditTransactionsCount = pendingCreditTransactions.length;
-    this.withdrawalTransactionsCount = pendingWithdrawalTransactions.length;
-    this.transactionsCount = this.creditTransactionsCount + this.withdrawalTransactionsCount;
-    this.isLoadingTransactions = false;
+  // Simple counts loading
+  async loadSimpleCounts() {
+    try {
+      console.log('Loading simple counts...');
+      
+      // Load user counts directly
+      const userCounts = await this.optimizedFirebaseService.getUserCounts();
+      this.pendingUsersCount = userCounts.pendingUsers;
+      this.totalUsersCount = userCounts.totalUsers;
+      this.isLoadingPendingUsers = false;
+      this.isLoadingTotalUsers = false;
+      
+      console.log('User counts updated:', {
+        pending: this.pendingUsersCount,
+        total: this.totalUsersCount
+      });
+      
+      // Force UI update
+      this.cdr.detectChanges();
+      
+      // Load transaction counts separately
+      setTimeout(async () => {
+        try {
+          const transactionCounts = await this.optimizedFirebaseService.getTransactionCounts();
+          this.transactionsCount = transactionCounts.totalTransactions;
+          this.isLoadingTransactions = false;
+          
+          console.log('Transaction count updated:', this.transactionsCount);
+          this.cdr.detectChanges();
+        } catch (error) {
+          console.error('Error loading transaction counts:', error);
+          this.isLoadingTransactions = false;
+          this.cdr.detectChanges();
+        }
+      }, 200);
+      
+    } catch (error) {
+      console.error('Error loading simple counts:', error);
+      this.isLoadingPendingUsers = false;
+      this.isLoadingTotalUsers = false;
+      this.isLoadingTransactions = false;
+      this.cdr.detectChanges();
+    }
   }
 
+  // Old methods removed - now using OptimizedFirebaseService
+
+
   async loadUserCounts() {
-    try {
-      this.isLoadingPendingUsers = true;
-      this.isLoadingTotalUsers = true;
-      
-      // Load your counts here
-      // After loading is complete:
-      this.isLoadingPendingUsers = false;
-      this.isLoadingTotalUsers = false;
-    } catch (error) {
-      console.error('Error loading user counts:', error);
-      this.isLoadingPendingUsers = false;
-      this.isLoadingTotalUsers = false;
+    // This method is now handled by loadStatistics() for better performance
+    // Keeping it for compatibility but making it instant
+    this.isLoadingPendingUsers = false;
+    this.isLoadingTotalUsers = false;
+  }
+
+  async loadStatisticsWithRetry(maxRetries: number = 3) {
+    let retries = 0;
+    while (retries < maxRetries) {
+      try {
+        await this.loadStatistics();
+        break; // Success, exit retry loop
+      } catch (error) {
+        retries++;
+        console.warn(`Statistics load attempt ${retries} failed:`, error);
+        
+        if (retries >= maxRetries) {
+          console.error('Failed to load statistics after all retries');
+          // Set fallback values
+          this.transactionsCount = 0;
+          this.creditTransactionsCount = 0;
+          this.withdrawalTransactionsCount = 0;
+          this.pendingUsersCount = 0;
+          this.totalUsersCount = 0;
+          this.isLoadingTransactions = false;
+          this.isLoadingPendingUsers = false;
+          this.isLoadingTotalUsers = false;
+        } else {
+          // Wait before retry (exponential backoff)
+          await new Promise(resolve => setTimeout(resolve, 1000 * retries));
+        }
+      }
     }
+  }
+
+  async refreshStatistics() {
+    // Clear all caches and reload statistics
+    this.optimizedFirebaseService.clearAllCaches();
+    this.isLoadingTransactions = true;
+    this.isLoadingPendingUsers = true;
+    this.isLoadingTotalUsers = true;
+    await this.loadSimpleCounts();
+  }
+
+  async refreshCounts(event?: Event) {
+    if (event) {
+      event.stopPropagation();
+    }
+    console.log('Manually refreshing counts...');
+    
+    // Clear all caches to get fresh data
+    this.optimizedFirebaseService.clearAllCaches();
+    this.performanceService.clearAllCache();
+    
+    this.isLoadingTransactions = true;
+    this.isLoadingPendingUsers = true;
+    this.isLoadingTotalUsers = true;
+    this.cdr.detectChanges();
+    await this.loadSimpleCounts();
   }
 
   goBack() {
@@ -281,7 +326,17 @@ export class AdminPage implements OnInit, OnDestroy {
     this.router.navigate(['/login'], { replaceUrl: true });
   }
 
-  navigateTo(route: string) {
+  async navigateTo(route: string) {
+    console.log('Navigating to:', route);
+    
+    // Ensure users data is loaded before navigation
+    if (route === 'total-users' || route === 'pending-users') {
+      if (this.users.length === 0) {
+        console.log('Users data not loaded, loading now...');
+        await this.loadSimpleCounts();
+      }
+    }
+    
     switch (route) {
       case 'transactions':
         // if (this.transactionsCount > 0) {
@@ -290,38 +345,61 @@ export class AdminPage implements OnInit, OnDestroy {
         this.router.navigate(['/admin/transactions']);
         break;
       case 'pending-users':
-        if (this.pendingUsersCount > 0) {
-          const pendingUsers = this.users.filter(user => user.status === 'pending');
-          this.router.navigate(['/admin/pending-users'], {
-            state: { 
-              users: pendingUsers.map(user => ({
-                id: user.uid,
-                name: `${user.firstName} ${user.lastName}`,
-                contact: user.phone || '',
-                balance: user.amount,
-                status: user.status,
-                email: user.email,
-                createdAt: user.createdAt
-              }))
-            }
-          });
-        }
+        console.log('Navigating to pending users, current data:', {
+          pendingUsersCount: this.pendingUsersCount,
+          usersLength: this.users.length
+        });
+        
+        const pendingUsers = this.users.filter(user => user.status === 'pending');
+        console.log('Filtered pending users:', pendingUsers);
+        
+        // Always navigate, even if no pending users
+        this.router.navigate(['/admin/pending-users'], {
+          state: { 
+            users: pendingUsers.map(user => ({
+              id: user.uid || user.id,
+              name: `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Unknown User',
+              contact: user.phone || '',
+              balance: user.amount || 0,
+              status: user.status || 'pending',
+              email: user.email || '',
+              createdAt: user.createdAt || new Date().toISOString()
+            }))
+          }
+        });
         break;
       case 'total-users':
-        if (this.totalUsersCount > 0) {
-          this.router.navigate(['/admin/total-users'], {
-            state: { 
-              users: this.users.map(user => ({
-                id: user.uid,
-                name: `${user.firstName} ${user.lastName}`,
-                contact: user.phone || '',
-                balance: user.amount,
-                status: user.status,
-                email: user.email
-              }))
-            }
-          });
+        console.log('Navigating to total users, current data:', {
+          totalUsersCount: this.totalUsersCount,
+          usersLength: this.users.length,
+          users: this.users
+        });
+        
+        // If no users data, try to load it
+        if (this.users.length === 0) {
+          console.log('No users data available, loading fresh data...');
+          try {
+            const userCounts = await this.optimizedFirebaseService.getUserCounts();
+            this.users = userCounts.users;
+            console.log('Loaded fresh users data:', this.users.length);
+          } catch (error) {
+            console.error('Failed to load users data:', error);
+          }
         }
+        
+        // Always navigate, even if no users (let the component handle empty state)
+        this.router.navigate(['/admin/total-users'], {
+          state: { 
+            users: this.users.map(user => ({
+              id: user.uid || user.id,
+              name: `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Unknown User',
+              contact: user.phone || '',
+              balance: user.amount || 0,
+              status: user.status || 'unknown',
+              email: user.email || ''
+            }))
+          }
+        });
         break;
       case 'user-history':
         this.router.navigate(['/admin/user-history']);
@@ -399,37 +477,50 @@ export class AdminPage implements OnInit, OnDestroy {
   private setupBackButtonHandler() {
     // Subscribe to hardware back button events with high priority (10)
     this.backButtonSubscription = this.platform.backButton.subscribeWithPriority(10, () => {
-      // Show exit confirmation dialog
-      this.showExitConfirmation();
+      // Do nothing on back press (prevent exit or navigation)
+      return;
     });
+  }
+
+  private startNetworkMonitoring() {
+    this.networkSubscription = this.networkMonitorService.networkStatus$.subscribe(status => {
+      this.networkStatus = status;
+      this.cdr.detectChanges();
+    });
+  }
+
+  public getNetworkSpeedIcon(): string {
+    return this.networkMonitorService.getSpeedIcon(this.networkStatus.speed);
+  }
+
+  public getNetworkSpeedColor(): string {
+    return this.networkMonitorService.getSpeedColor(this.networkStatus.speed);
+  }
+
+  public getNetworkSpeedText(): string {
+    return this.networkMonitorService.getSpeedText(this.networkStatus.speed);
+  }
+
+  public refreshNetworkStatus(): void {
+    this.networkMonitorService.manualCheck();
+  }
+
+  public getNetworkStatusText(): string {
+    if (!this.networkStatus.isOnline) {
+      return 'Offline';
+    }
+    
+    const speedText = this.getNetworkSpeedText();
+    const latencyText = this.networkStatus.latency > 0 ? ` (${this.networkStatus.latency}ms)` : '';
+    
+    return `${speedText}${latencyText}`;
   }
 
   /**
    * Shows a confirmation dialog asking the user if they want to exit the app
    * Uses Ionic's AlertController for better UX and native feel
    */
-  private async showExitConfirmation() {
-    // Use Ionic alert controller for better UX
-    const alert = await this.alertController.create({
-      header: 'Exit App',
-      message: 'Do you want to exit the app?',
-      buttons: [
-        {
-          text: 'Cancel',
-          role: 'cancel',
-          cssClass: 'secondary'
-        },
-        {
-          text: 'Exit',
-          handler: () => {
-            this.exitApp();
-          }
-        }
-      ]
-    });
-
-    await alert.present();
-  }
+  // Removed exit confirmation alert per requirement
 
   /**
    * Exits the app using cross-platform methods
@@ -446,5 +537,70 @@ export class AdminPage implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Check admin allow status on page load
+   * If allow !== 1, logout immediately
+   */
+  private async checkAdminAllowStatus() {
+    try {
+      const allowStatus = await this.optimizedFirebaseService.getAdminAllowStatus();
+      console.log('Admin allow status on load:', allowStatus);
+      
+      if (allowStatus !== 1) {
+        console.warn('Admin access denied. Allow status:', allowStatus);
+        await this.logoutAdmin('Admin access has been disabled');
+      }
+    } catch (error) {
+      console.error('Error checking admin allow status:', error);
+      // On error, allow access but log the error
+      // You can change this behavior if needed
+    }
+  }
+
+  /**
+   * Subscribe to admin allow status changes
+   * Automatically logout if allow status changes to !== 1
+   */
+  private subscribeToAdminAllowStatus() {
+    this.adminAllowUnsubscribe = this.optimizedFirebaseService.subscribeToAdminAllowStatus((allow) => {
+      console.log('Admin allow status changed:', allow);
+      
+      if (allow !== 1) {
+        console.warn('Admin access revoked. Logging out...');
+        this.logoutAdmin('Admin access has been disabled');
+      }
+    });
+  }
+
+  /**
+   * Logout admin and redirect to login page
+   */
+  private async logoutAdmin(message?: string) {
+    try {
+      // Clear authentication state
+      localStorage.removeItem('isLogin');
+      localStorage.removeItem('role');
+      localStorage.removeItem('userData');
+      
+      // Show toast message if provided
+      if (message) {
+        await Toast.show({
+          text: message,
+          duration: 'long',
+          position: 'bottom'
+        });
+      }
+      
+      // Small delay to ensure toast is shown
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Navigate to login page
+      this.router.navigate(['/login'], { replaceUrl: true });
+    } catch (error) {
+      console.error('Error during logout:', error);
+      // Still navigate to login even if toast fails
+      this.router.navigate(['/login'], { replaceUrl: true });
+    }
+  }
 
 }

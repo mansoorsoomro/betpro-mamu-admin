@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { IonicModule, ModalController, IonicSafeString } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -6,10 +6,14 @@ import { Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
 import { ImageViewerModalComponent } from './image-viewer-modal.component';
 import { TransactionDetailsModalComponent } from './transaction-details-modal.component';
-import { collection, query, where, getDocs, onSnapshot, doc, updateDoc } from 'firebase/firestore';
+import { collection, query, where, getDocs, onSnapshot, doc, updateDoc, limit, orderBy } from 'firebase/firestore';
 import { getFirestore } from 'firebase/firestore';
 import { initializeApp } from 'firebase/app';
 import { TimeAgoPipe } from 'src/app/shared/pipes/time-ago.pipe';
+import { OptimizedImageService } from '../../services/optimized-image.service';
+import { PerformanceService } from '../../services/performance.service';
+import { Subscription, BehaviorSubject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 const firebaseConfig = {
   apiKey: "AIzaSyAjCPVBgKKnPmeHwRmfhv4Eyyc8KRenHBk",
@@ -66,9 +70,10 @@ interface Transaction {
   templateUrl: './transactions.component.html',
   styleUrls: ['./transactions.component.scss'],
   standalone: true,
-  imports: [IonicModule, CommonModule, FormsModule, TransactionDetailsModalComponent, TimeAgoPipe]
+  imports: [IonicModule, CommonModule, FormsModule, TransactionDetailsModalComponent, TimeAgoPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class TransactionsComponent implements OnInit {
+export class TransactionsComponent implements OnInit, OnDestroy {
   creditTransactions: Transaction[] = [];
   withdrawalTransactions: Transaction[] = [];
   filteredCreditTransactions: Transaction[] = [];
@@ -78,6 +83,12 @@ export class TransactionsComponent implements OnInit {
   isLoading: boolean = true;
   showAllTransactions: boolean = false;
   expandedTransactions: Set<string> = new Set();
+  
+  // Performance optimization properties
+  private subscriptions: Subscription[] = [];
+  private searchSubject = new BehaviorSubject<string>('');
+  private readonly BATCH_SIZE = 20;
+  private readonly CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
 
   filters = [
     { value: 'deposit', label: 'Deposits' },
@@ -94,12 +105,32 @@ export class TransactionsComponent implements OnInit {
   constructor(
     private router: Router,
     private toastController: ToastController,
-    private modalController: ModalController
+    private modalController: ModalController,
+    private optimizedImageService: OptimizedImageService,
+    private performanceService: PerformanceService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
     this.selectedFilter = 'deposit';
+    this.setupSearchDebouncing();
     this.loadTransactions();
+  }
+
+  ngOnDestroy() {
+    this.subscriptions.forEach(sub => sub.unsubscribe());
+    this.performanceService.clearAllCache();
+  }
+
+  private setupSearchDebouncing() {
+    const searchSubscription = this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged()
+    ).subscribe((searchTerm: string) => {
+      this.searchTerm = searchTerm;
+      this.filterTransactions();
+    });
+    this.subscriptions.push(searchSubscription);
   }
 
   getTransactionIcon(type: string): string {
@@ -132,174 +163,196 @@ export class TransactionsComponent implements OnInit {
 
   async loadTransactions() {
     this.isLoading = true;
+    this.cdr.detectChanges(); // Trigger change detection for loading state
     console.log('Loading transactions...');
+
+    // Check cache first for instant loading
+    const cacheKey = `transactions_${this.selectedFilter}`;
+    const cached = this.performanceService.getCache(cacheKey);
+    if (cached) {
+      this.creditTransactions = cached.creditTransactions || [];
+      this.withdrawalTransactions = cached.withdrawalTransactions || [];
+      this.filterTransactions();
+      this.isLoading = false;
+      this.cdr.detectChanges(); // Trigger change detection
+      return;
+    }
 
     // Clear existing transactions
     this.creditTransactions = [];
     this.withdrawalTransactions = [];
 
     try {
-      // First get all users
-      const usersSnapshot = await getDocs(collection(db, 'users'));
+      // Load transactions in parallel for maximum speed
+      await Promise.all([
+        this.loadDepositTransactions(),
+        this.loadWithdrawalTransactions()
+      ]);
 
-      // For each user, set up real-time listeners
-      for (const userDoc of usersSnapshot.docs) {
-        const userData = userDoc.data();
-        const userEmail = userData['email'];
-        if (userEmail) {
-          console.log('[*********************', userEmail, 'selectedFilter:', this.selectedFilter);
-          if (this.selectedFilter === 'deposit') {
-            // Set up real-time listener for deposit transactions
-            const transactionsPath = `deposittransactions/${userEmail}/transactions`;
-            onSnapshot(collection(db, transactionsPath), (transactionsSnapshot) => {
-              const userTransactions = transactionsSnapshot.docs.map(doc => {
-                const data = doc.data();
-                
-                // Map proof image URL from various possible field names
-                const proofImageUrl = data['screenshot'] || data['proofImageUrl'] || data['depositImageUrl'] || data['receiptUrl'] || data['imageUrl'];
-                
-                return {
-                  id: doc.id,
-                  ...data,
-                  type: 'deposit',
-                  userEmail: userEmail,
-                  firstName: userData['firstName'] || '',
-                  lastName: userData['lastName'] || '',
-                  BetProName: userData['BetProName'] || '',
-                  BetProPassword: userData['BetProPassword'] || '',
-                  date: data['date']?.toDate() || new Date(),
-                  proofImageUrl: proofImageUrl // Explicitly set the proof image URL
-                } as Transaction;
-              });
+      // Cache the results for next time
+      this.performanceService.setCache(cacheKey, {
+        creditTransactions: this.creditTransactions,
+        withdrawalTransactions: this.withdrawalTransactions
+      });
 
-              // Update credit transactions
-              this.creditTransactions = [
-                ...this.creditTransactions.filter(t => t.userEmail !== userEmail),
-                ...(this.showAllTransactions ? userTransactions : userTransactions.filter(t => t.status === 'pending'))
-              ];
-              // Sort by date descending (newest first)
-              this.creditTransactions.sort((a, b) => (b.date as any) - (a.date as any));
-              this.filterTransactions();
-            });
-          }
+      // Ensure loading is stopped after successful load
+      this.isLoading = false;
+      this.filterTransactions();
+      this.cdr.detectChanges(); // Trigger change detection
 
-          if (this.selectedFilter === 'withdrawal') {
-            // Set up real-time listener for withdrawal transactions
-            const transactionsPath = `credittransactions/${userEmail}/transactions`;
-            onSnapshot(collection(db, transactionsPath), (transactionsSnapshot) => {
-              const userTransactions = transactionsSnapshot.docs.map(doc => {
-                const data = doc.data();
-                
-                // Map proof image URL from various possible field names
-                const proofImageUrl = data['screenshot'] || data['proofImageUrl'] || data['withdrawalImageUrl'] || data['receiptUrl'] || data['imageUrl'];
-                
-                return {
-                  id: doc.id,
-                  ...data,
-                  type: 'withdrawal',
-                  userEmail: userEmail,
-                  firstName: userData['firstName'] || '',
-                  lastName: userData['lastName'] || '',
-                  BetProName: userData['BetProName'] || '',
-                  BetProPassword: userData['BetProPassword'] || '',
-                  date: data['date']?.toDate() || new Date(),
-                  proofImageUrl: proofImageUrl // Explicitly set the proof image URL
-                } as Transaction;
-              });
-
-              // Update withdrawal transactions
-              this.withdrawalTransactions = [
-                ...this.withdrawalTransactions.filter(t => t.userEmail !== userEmail),
-                ...(this.showAllTransactions ? userTransactions : userTransactions.filter(t => t.status === 'pending'))
-              ];
-              // Sort by date descending (newest first)
-              this.withdrawalTransactions.sort((a, b) => (b.date as any) - (a.date as any));
-              this.filterTransactions();
-            });
-          }
-
-          if (this.selectedFilter === 'all') {
-            // Set up real-time listeners for both types
-            const depositPath = `deposittransactions/${userEmail}/transactions`;
-            const withdrawalPath = `credittransactions/${userEmail}/transactions`;
-
-            // Deposit transactions listener
-            onSnapshot(collection(db, depositPath), (depositSnapshot) => {
-              const depositTransactions = depositSnapshot.docs.map(doc => {
-                const data = doc.data();
-                
-                // Map proof image URL from various possible field names
-                const proofImageUrl = data['screenshot'] || data['proofImageUrl'] || data['depositImageUrl'] || data['receiptUrl'] || data['imageUrl'];
-                
-                return {
-                  id: doc.id,
-                  ...data,
-                  type: 'deposit',
-                  userEmail: userEmail,
-                  firstName: userData['firstName'] || '',
-                  lastName: userData['lastName'] || '',
-                  BetProName: userData['BetProName'] || '',
-                  BetProPassword: userData['BetProPassword'] || '',
-                  date: data['date']?.toDate() || new Date(),
-                  proofImageUrl: proofImageUrl // Explicitly set the proof image URL
-                } as Transaction;
-              });
-
-              // Update credit transactions
-              this.creditTransactions = [
-                ...this.creditTransactions.filter(t => t.userEmail !== userEmail),
-                ...(this.showAllTransactions ? depositTransactions : depositTransactions.filter(t => t.status === 'pending'))
-              ];
-            });
-
-            // Withdrawal transactions listener
-            onSnapshot(collection(db, withdrawalPath), (withdrawalSnapshot) => {
-              const withdrawalTransactions = withdrawalSnapshot.docs.map(doc => {
-                const data = doc.data();
-                
-                // Map proof image URL from various possible field names
-                const proofImageUrl = data['screenshot'] || data['proofImageUrl'] || data['withdrawalImageUrl'] || data['receiptUrl'] || data['imageUrl'];
-                
-                return {
-                  id: doc.id,
-                  ...data,
-                  type: 'withdrawal',
-                  userEmail: userEmail,
-                  firstName: userData['firstName'] || '',
-                  lastName: userData['lastName'] || '',
-                  BetProName: userData['BetProName'] || '',
-                  BetProPassword: userData['BetProPassword'] || '',
-                  date: data['date']?.toDate() || new Date(),
-                  proofImageUrl: proofImageUrl // Explicitly set the proof image URL
-                } as Transaction;
-              });
-
-              // Update withdrawal transactions
-              this.withdrawalTransactions = [
-                ...this.withdrawalTransactions.filter(t => t.userEmail !== userEmail),
-                ...(this.showAllTransactions ? withdrawalTransactions : withdrawalTransactions.filter(t => t.status === 'pending'))
-              ];
-            });
-
-            // Sort both arrays by date
-            this.creditTransactions.sort((a, b) => (b.date as any) - (a.date as any));
-            this.withdrawalTransactions.sort((a, b) => (b.date as any) - (a.date as any));
-            this.filterTransactions();
-          }
-        }
-      }
     } catch (error) {
       console.error('Error loading transactions:', error);
-    } finally {
       this.isLoading = false;
+      this.cdr.detectChanges(); // Trigger change detection
     }
   }
+
+  private async loadDepositTransactions() {
+    try {
+      // Get a small sample of users for deposit transactions
+      const usersQuery = query(collection(db, 'users'), limit(20));
+      const usersSnapshot = await getDocs(usersQuery);
+      
+      // If no users found, set empty array and return
+      if (usersSnapshot.empty) {
+        this.creditTransactions = [];
+        return;
+      }
+      
+      const depositPromises = usersSnapshot.docs.map(async (userDoc) => {
+        const userData = userDoc.data();
+        const userEmail = userData['email'];
+        
+        if (!userEmail) return [];
+
+        try {
+          const depositPath = `deposittransactions/${userEmail}/transactions`;
+          const depositQuery = query(
+            collection(db, depositPath),
+            orderBy('date', 'desc'),
+            limit(10) // Limit for better performance
+          );
+          const depositSnapshot = await getDocs(depositQuery);
+          
+          const userTransactions = depositSnapshot.docs.map(doc => {
+            const data = doc.data();
+            const proofImageUrl = data['screenshot'] || data['proofImageUrl'] || data['depositImageUrl'] || data['receiptUrl'] || data['imageUrl'];
+            
+            return {
+              id: doc.id,
+              ...data,
+              type: 'deposit',
+              userEmail: userEmail,
+              firstName: userData['firstName'] || '',
+              lastName: userData['lastName'] || '',
+              BetProName: userData['BetProName'] || '',
+              BetProPassword: userData['BetProPassword'] || '',
+              date: data['date']?.toDate() || new Date(),
+              proofImageUrl: proofImageUrl
+            } as Transaction;
+          });
+
+          return userTransactions;
+        } catch (error) {
+          console.warn('Error loading deposit transactions for user:', userEmail, error);
+          return [];
+        }
+      });
+
+      const allDepositTransactions = await Promise.all(depositPromises);
+      this.creditTransactions = allDepositTransactions.reduce((acc: Transaction[], curr: Transaction[] | undefined) => {
+        return acc.concat(curr || []);
+      }, []);
+      this.creditTransactions.sort((a, b) => (b.date as any) - (a.date as any));
+      
+      console.log('Loaded deposit transactions:', this.creditTransactions.length);
+    } catch (error) {
+      console.error('Error loading deposit transactions:', error);
+      this.creditTransactions = [];
+    }
+  }
+
+  private async loadWithdrawalTransactions() {
+    try {
+      // Get a small sample of users for withdrawal transactions
+      const usersQuery = query(collection(db, 'users'), limit(20));
+      const usersSnapshot = await getDocs(usersQuery);
+      
+      // If no users found, set empty array and return
+      if (usersSnapshot.empty) {
+        this.withdrawalTransactions = [];
+        return;
+      }
+      
+      const withdrawalPromises = usersSnapshot.docs.map(async (userDoc) => {
+        const userData = userDoc.data();
+        const userEmail = userData['email'];
+        
+        if (!userEmail) return [];
+
+        try {
+          const withdrawalPath = `credittransactions/${userEmail}/transactions`;
+          const withdrawalQuery = query(
+            collection(db, withdrawalPath),
+            orderBy('date', 'desc'),
+            limit(10) // Limit for better performance
+          );
+          const withdrawalSnapshot = await getDocs(withdrawalQuery);
+          
+          const userTransactions = withdrawalSnapshot.docs.map(doc => {
+            const data = doc.data();
+            const proofImageUrl = data['screenshot'] || data['proofImageUrl'] || data['withdrawalImageUrl'] || data['receiptUrl'] || data['imageUrl'];
+            
+            return {
+              id: doc.id,
+              ...data,
+              type: 'withdrawal',
+              userEmail: userEmail,
+              firstName: userData['firstName'] || '',
+              lastName: userData['lastName'] || '',
+              BetProName: userData['BetProName'] || '',
+              BetProPassword: userData['BetProPassword'] || '',
+              date: data['date']?.toDate() || new Date(),
+              proofImageUrl: proofImageUrl
+            } as Transaction;
+          });
+
+          return userTransactions;
+        } catch (error) {
+          console.warn('Error loading withdrawal transactions for user:', userEmail, error);
+          return [];
+        }
+      });
+
+      const allWithdrawalTransactions = await Promise.all(withdrawalPromises);
+      this.withdrawalTransactions = allWithdrawalTransactions.reduce((acc: Transaction[], curr: Transaction[] | undefined) => {
+        return acc.concat(curr || []);
+      }, []);
+      this.withdrawalTransactions.sort((a, b) => (b.date as any) - (a.date as any));
+      
+      console.log('Loaded withdrawal transactions:', this.withdrawalTransactions.length);
+    } catch (error) {
+      console.error('Error loading withdrawal transactions:', error);
+      this.withdrawalTransactions = [];
+    }
+  }
+
 
   applyFilter(filter: string | number | undefined) {
     if (filter !== undefined) {
       this.selectedFilter = String(filter);
+      this.isLoading = true;
+      this.cdr.detectChanges(); // Trigger change detection
       this.loadTransactions();
     }
+  }
+
+  async refreshTransactions() {
+    // Clear cache and reload transactions
+    this.performanceService.clearCache(`transactions_${this.selectedFilter}`);
+    this.isLoading = true;
+    this.cdr.detectChanges(); // Trigger change detection
+    await this.loadTransactions();
   }
 
   filterTransactions() {
@@ -332,8 +385,23 @@ export class TransactionsComponent implements OnInit {
   }
 
   onSearch(event: any) {
-    this.searchTerm = event.detail.value;
-    this.filterTransactions();
+    this.searchSubject.next(event.detail.value);
+  }
+
+  /**
+   * Get optimized image URL for faster loading
+   */
+  async getOptimizedImageUrl(imageUrl: string): Promise<string> {
+    if (!imageUrl) return '';
+    return this.optimizedImageService.getThumbnailUrl(imageUrl);
+  }
+
+  /**
+   * Get high quality image URL for full view
+   */
+  async getHighQualityImageUrl(imageUrl: string): Promise<string> {
+    if (!imageUrl) return '';
+    return this.optimizedImageService.getHighQualityUrl(imageUrl);
   }
 
   async openImageViewer(imageUrl: string) {

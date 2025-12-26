@@ -8,6 +8,8 @@ import { getAuth, signInWithEmailAndPassword } from 'firebase/auth';
 import { getFirestore, doc, getDoc } from 'firebase/firestore';
 import { FirebaseModule } from '../firebase.module';
 import { Subscription } from 'rxjs';
+import { OptimizedFirebaseService } from '../services/optimized-firebase.service';
+import { Toast } from '@capacitor/toast';
 
 const firebaseConfig = {
   apiKey: "AIzaSyAjCPVBgKKnPmeHwRmfhv4Eyyc8KRenHBk",
@@ -53,7 +55,8 @@ export class LoginPage implements OnInit, OnDestroy {
   constructor(
     private router: Router,
     private platform: Platform,
-    private alertController: AlertController
+    private alertController: AlertController,
+    private optimizedFirebaseService: OptimizedFirebaseService
   ) {}
 
   ngOnInit() {
@@ -106,16 +109,8 @@ export class LoginPage implements OnInit, OnDestroy {
   private setupBackButtonHandler() {
     // Subscribe to hardware back button events with high priority (10)
     this.backButtonSubscription = this.platform.backButton.subscribeWithPriority(10, () => {
-      // Check if user is logged in
-      const isLoggedIn = localStorage.getItem('isLogin') === 'true';
-      
-      if (isLoggedIn) {
-        // If logged in, show exit confirmation instead of going back
-        this.showExitConfirmation();
-      } else {
-        // If not logged in, allow normal back navigation
-        this.exitApp();
-      }
+      // Do nothing on back press (prevent exit or navigation)
+      return;
     });
   }
 
@@ -123,28 +118,7 @@ export class LoginPage implements OnInit, OnDestroy {
    * Shows a confirmation dialog asking the user if they want to exit the app
    * Uses Ionic's AlertController for better UX and native feel
    */
-  private async showExitConfirmation() {
-    // Use Ionic alert controller for better UX
-    const alert = await this.alertController.create({
-      header: 'Exit App',
-      message: 'Do you want to exit the app?',
-      buttons: [
-        {
-          text: 'Cancel',
-          role: 'cancel',
-          cssClass: 'secondary'
-        },
-        {
-          text: 'Exit',
-          handler: () => {
-            this.exitApp();
-          }
-        }
-      ]
-    });
-
-    await alert.present();
-  }
+  // Removed exit confirmation alert per requirement
 
   /**
    * Exits the app using cross-platform methods
@@ -224,19 +198,76 @@ export class LoginPage implements OnInit, OnDestroy {
     this.isLoading = true;
     this.errorMessage = "";
 
-    if (this.loginData.email === 'admin@gmail.com' && this.loginData.password === 'admin123') {
-      localStorage.setItem('isLogin', 'true');
-      localStorage.setItem('role', 'admin');
-      localStorage.setItem('userData', JSON.stringify({
-        email: this.loginData.email,
-        role: 'admin',
-        firstName: 'Admin',
-        lastName: 'User'
-      }));
+    try {
+      // Get admin credentials from Firebase
+      const adminCredentials = await this.optimizedFirebaseService.getAdminCredentials();
       
-      this.isLoading = false;
-      this.router.navigate(['/admin'], { replaceUrl: true });
-      return;
+      if (adminCredentials) {
+        // Check if credentials match and allow status is 1
+        if (this.loginData.email === adminCredentials.email && 
+            this.loginData.password === adminCredentials.password) {
+          
+          // Check if admin is allowed (allow === 1)
+          if (adminCredentials.allow === 1) {
+            localStorage.setItem('isLogin', 'true');
+            localStorage.setItem('role', 'admin');
+            localStorage.setItem('userData', JSON.stringify({
+              email: this.loginData.email,
+              role: 'admin',
+              firstName: 'Admin',
+              lastName: 'User'
+            }));
+
+            this.isLoading = false;
+            this.router.navigate(['/admin'], { replaceUrl: true });
+            return;
+          } else {
+            // Admin credentials are correct but not allowed
+            this.isLoading = false;
+            this.errorMessage = "Admin access is currently disabled. Please contact support.";
+            await Toast.show({
+              text: 'Admin access is disabled',
+              duration: 'short',
+              position: 'bottom'
+            });
+            return;
+          }
+        }
+      } else {
+        // Fallback to hardcoded credentials if Firebase document doesn't exist
+        console.warn('Admin credentials not found in Firebase, using fallback');
+        if (this.loginData.email === 'admin@gmail.com' && this.loginData.password === 'Myadminbatpro@2025!') {
+          localStorage.setItem('isLogin', 'true');
+          localStorage.setItem('role', 'admin');
+          localStorage.setItem('userData', JSON.stringify({
+            email: this.loginData.email,
+            role: 'admin',
+            firstName: 'Admin',
+            lastName: 'User'
+          }));
+
+          this.isLoading = false;
+          this.router.navigate(['/admin'], { replaceUrl: true });
+          return;
+        }
+      }
+    } catch (error) {
+      console.error('Error checking admin credentials:', error);
+      // Fallback to hardcoded credentials on error
+      if (this.loginData.email === 'admin@gmail.com' && this.loginData.password === 'Myadminbatpro@2025!') {
+        localStorage.setItem('isLogin', 'true');
+        localStorage.setItem('role', 'admin');
+        localStorage.setItem('userData', JSON.stringify({
+          email: this.loginData.email,
+          role: 'admin',
+          firstName: 'Admin',
+          lastName: 'User'
+        }));
+
+        this.isLoading = false;
+        this.router.navigate(['/admin'], { replaceUrl: true });
+        return;
+      }
     }
 
     try {
